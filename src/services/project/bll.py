@@ -105,7 +105,8 @@ def return_loan_to_lender(loan_id, project_id, amount, source, destination, reas
         amount=amount,
         budget_source=source,
         category=None,
-        vendor=None #destination
+        vendor=None, #destination
+        payment_status=Expense.PaymentStatus.UNPAID
     )
 
     Ledger.objects.create(
@@ -131,6 +132,30 @@ def create_expense_calculations(project_id, amount, budget_source, reason=None):
 
     Ledger.objects.create(
         transaction_type="CREATE_EXPENSE",
+        project=project,
+        amount=amount,
+        source=f"{budget_source} form {project.project_name}",
+        destination=None,
+        reason=reason,
+    )
+
+
+
+@transaction.atomic
+def pay_expense(project_id, amount, budget_source, reason=None, expense_id=None):
+    project = Project.objects.select_for_update().get(pk=project_id)
+    expense = Expense.objects.select_for_update().get(pk=expense_id)
+    expense.payment_status = Expense.PaymentStatus.PAID
+    if budget_source == 'CASH':
+        project.project_cash -= amount
+
+    elif budget_source == 'ACC':
+        project.project_account_balance -= amount
+
+    project.save()
+
+    Ledger.objects.create(
+        transaction_type="PAY_EXPENSE",
         project=project,
         amount=amount,
         source=f"{budget_source} form {project.project_name}",
