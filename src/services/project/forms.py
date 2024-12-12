@@ -2,6 +2,7 @@ from crispy_forms.bootstrap import FormActions
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Layout, Row, Column, Submit
 from django import forms
+from crispy_forms.layout import HTML
 
 from .models import Project
 from ..assets.models import AccountBalance
@@ -41,7 +42,14 @@ class ProjectForm(forms.ModelForm):
                 Column("description", css_class="form-group col-md-12 mb-3"),
             ),
             Row(
-                Column("customer", css_class="form-group col-md-12 mb-3"),
+                Column("customer", css_class="form-group col-md-9 mb-3"),
+                Column(
+                    HTML(
+                        '<button type="button" class="btn btn-outline-primary btn-sm mt-3" data-bs-toggle="modal" data-bs-target="#addCustomerModal">Add Customer</button>'
+                    ),
+                    css_class="form-group col-md-3 mb-3",
+                ),
+                css_class="row",
             ),
             FormActions(
                 Submit("submit", "Create Project", css_class="btn btn-primary")
