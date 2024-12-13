@@ -203,7 +203,7 @@
                                                 <span class="badge rounded text-dark bg-light">Invoice</span><br>
                                                 <address class="fs-13 ms-1" style="display: block !important;">
                                                     <strong class="fs-14">Billed To :</strong><br>
-                                                    {{ invoice.project.customer.get_full_name }} <br>
+                                                    {{ invoice.company_name }} <br>
                                                     {{ invoice.address }}<br>
                                                     <strong title="Phone">Phone:</strong> {{ invoice.project.customer.phone }}
                                                 </address>
@@ -223,7 +223,7 @@
                                                 <table class="table table-bordered mb-0">
                                                     <thead class="table-light">
                                                     <tr>
-                                                        <th style="width: 60%;">Project Breakdown</th>
+                                                        <th style="width: 60%;">Description</th>
                                                         <!-- Larger width for Project Breakdown -->
                                                         <th style="width: 10%;">Rate</th>
                                                         <th style="width: 10%;">Quantity</th>
