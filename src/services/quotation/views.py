@@ -36,7 +36,6 @@ class CreateQuotationView(LoginRequiredMixin, CreateView):
     def form_valid(self, form):
         project = get_object_or_404(Project, pk=self.kwargs["pk"])
         form.instance.project = project
-
         project.project_status = Project.ProjectStatus.AWAITING
 
         # Creating formset for QuotationItem
@@ -52,7 +51,14 @@ class CreateQuotationView(LoginRequiredMixin, CreateView):
 
             for item_form in formset:
                 item_form.instance.quotation = quotation
+                quotation.calculate_total_amount()
                 item_form.save()
+
+            # SET TAX TO FALSE IF TAX ON ALL ITEMS IS 0.0
+            for item in quotation.items.all():
+                if item.tax == 0.0:
+                    quotation.tax = False
+
             return super().form_valid(form)
         else:
             # Collect errors and display them as messages
