@@ -129,6 +129,7 @@ class ProjectDetailView(LoginRequiredMixin, TemplateView):
         return context
 
 
+# VALIDATION ✔
 class AddBudgetView(LoginRequiredMixin, FormView):
     template_name = "project/add_budget.html"
     form_class = AddBudgetForm
@@ -148,7 +149,6 @@ class AddBudgetView(LoginRequiredMixin, FormView):
         context["account_balance"] = ab
         return context
 
-    # VALIDATION ✔
     def form_valid(self, form):
         amount = form.cleaned_data["amount"]
         source = form.cleaned_data["source"]
@@ -170,7 +170,9 @@ class AddBudgetView(LoginRequiredMixin, FormView):
             reason=reason,
         )
 
-        messages.success(self.request, "Budget successfully updated.")
+        messages.success(
+            self.request, f"{amount}PKR Budget added to {self.project.project_name}."
+        )
         return redirect("project:detail", pk=self.project.pk)
 
     def form_invalid(self, form):
