@@ -11,7 +11,7 @@ from src.services.vendor.models import Vendor
 
 # VALIDATION ✔
 @transaction.atomic
-def add_budget_to_project(project_id, amount, source, destination, reason):
+def add_budget_to_project(project_id, amount, source, reason):
     """
     The Budget To A Project Can only be assigned form a Bank account Instance
     Adjusts the budget of a project based on the source and destination of funds.
@@ -67,37 +67,39 @@ def add_loan_to_project(project_id, amount, source, reason):
     )
 
 
+# VALIDATION ✔
 @transaction.atomic
-def return_loan_to_lender(loan_id, project_id, amount, source, destination, reason):
+def return_loan_to_lender(project_id, loan_id, amount, reason):
     project = Project.objects.select_for_update().get(pk=project_id)
     loan = Loan.objects.select_for_update().get(pk=loan_id)
 
-    loan.remaining_amount -= amount
-    if loan.remaining_amount <= 0:
-        loan.remaining_amount = 0
-        loan.is_repaid = True
-    loan.save()
-
+    # Subtract from the loan remaining amount
+    loan.update_remaining_amount(amount)
     project.project_account_balance -= amount
 
+    loan.save()
     project.save()
 
+    # Create an Expense instance for the loan return.
     Expense.objects.create(
         project=project,
-        description="Loan return",
+        description="Loan Return",
         amount=amount,
-        budget_source="Project ACC",
+        budget_source="Project Account Balance",
         category=None,
-        vendor=None,  # destination
+        vendor=None,  # Destination but NONE
         payment_status=Expense.PaymentStatus.PAID,
     )
 
+    # Record the transaction in the ledger
     Ledger.objects.create(
         transaction_type="RETURN_LOAN",
         project=project,
         amount=amount,
-        source=f"Project: {project.project_name} ACC ({project.pk})",
-        destination=f"Lender: {loan.lender.name} ({loan.pk})",
+        source_content_type=ContentType.objects.get_for_model(project),
+        source_object_id=project.pk,
+        destination_content_type=ContentType.objects.get_for_model(loan),
+        destination_object_id=loan.pk,
         reason=reason,
     )
 
