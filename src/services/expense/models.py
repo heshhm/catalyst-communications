@@ -91,3 +91,12 @@ class JournalExpense(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+
+    @classmethod
+    def calculate_total_expenses(cls, start_date=None, end_date=None):
+        qs = cls.objects.all()
+        if start_date:
+            qs = qs.filter(created_at__gte=start_date)
+        if end_date:
+            qs = qs.filter(created_at__lte=end_date)
+        return qs.aggregate(total=Sum("amount"))["total"] or 0
