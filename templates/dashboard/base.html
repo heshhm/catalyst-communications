@@ -121,6 +121,7 @@
             </ul><!--end topbar-nav-->
         </nav>
         <!-- end navbar-->
+        <!-- end navbar-->
     </div>
 </div>
 <!-- Top Bar End -->
@@ -190,12 +191,6 @@
                         <span>MANAGEMENT</span>
                     </li>
 
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'assets:index' %}">
-                            <i class="iconoir-candlestick-chart menu-icon"></i>
-                            <span>Wallet</span>
-                        </a>
-                    </li>
 
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'vendor:vendors' %}">
@@ -218,19 +213,30 @@
                         </a>
                     </li>
 
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'charts:list' %}">
-                            <i class="iconoir-cube-hole menu-icon"></i>
-                            <span>Charts Of Accounts</span>
-                        </a>
-                    </li>
 
-                    {#                    <li class="nav-item">#}
-                    {#                        <a class="nav-link" href="{% url 'accounts:users' %}">#}
-                    {#                            <i class="iconoir-cube-hole menu-icon"></i>#}
-                    {#                            <span>User Management</span>#}
-                    {#                        </a>#}
-                    {#                    </li>#}
+                    {% if request.user.is_admin %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'charts:list' %}">
+                                <i class="iconoir-cube-hole menu-icon"></i>
+                                <span>Charts Of Accounts</span>
+                            </a>
+                        </li>
+
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'assets:index' %}">
+                                <i class="iconoir-candlestick-chart menu-icon"></i>
+                                <span>Wallet</span>
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'accounts:list' %}">
+                                <i class="iconoir-group menu-icon"></i>
+                                <span class="text-danger">User Management</span>
+                            </a>
+                        </li>
+                    {% endif %}
 
 
                 </ul><!--end navbar-nav--->

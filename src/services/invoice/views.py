@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db import transaction
 from django.forms import modelformset_factory
 from django.shortcuts import get_object_or_404, render, redirect
 from django.urls import reverse, reverse_lazy
@@ -12,7 +13,7 @@ from django.views.generic import (
     UpdateView,
 )
 
-from .forms import InvoiceForm, InvoiceItemForm, TransferFundsForm
+from .forms import InvoiceForm, InvoiceItemForm, TransferFundsForm, InvoiceUpdateForm
 from .models import Invoice, InvoiceItem
 from ..project.bll import process_invoice_payment
 from ..project.models import Project
@@ -38,6 +39,7 @@ class CreateInvoiceView(LoginRequiredMixin, CreateView):
         context["formset"] = invoice_item_form_set(queryset=InvoiceItem.objects.none())
         return context
 
+    @transaction.atomic
     def form_valid(self, form):
         project = get_object_or_404(Project, pk=self.kwargs["pk"])
         form.instance.project = project
@@ -55,6 +57,8 @@ class CreateInvoiceView(LoginRequiredMixin, CreateView):
             for item in invoice.items.all():
                 if item.tax == 0.0:
                     invoice.tax = False
+
+            return super().form_valid(form)
         else:
             # Collect errors and display them as messages
             error_list = []
@@ -135,7 +139,7 @@ class InvoicePaidView(LoginRequiredMixin, View):
 
 class InvoiceUpdateView(LoginRequiredMixin, UpdateView):
     model = Invoice
-    form_class = InvoiceForm
+    form_class = InvoiceUpdateForm
     template_name = "invoice/invoice_edit.html"
 
     def get_success_url(self):
