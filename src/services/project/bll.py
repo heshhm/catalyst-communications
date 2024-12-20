@@ -1,3 +1,6 @@
+from os import access
+from threading import active_count
+
 from django.contrib.contenttypes.models import ContentType
 from django.db import transaction
 from src.services.assets.models import CashInHand, AccountBalance
@@ -265,12 +268,15 @@ def create_misc_loan(destination_account, misc_loan_pk, reason, amount):
         return False, f"An error occurred while processing the payment: {str(e)}"
 
 
+# VALIDATED ✔
 @transaction.atomic
 def return_misc_loan(destination_account, source, reason, amount):
     try:
+        # ACC Balance Instance
         source.balance -= amount
         source.save()
 
+        # Loan Instance
         destination_account.update_remaining_amount(amount)
         destination_account.save()
 
@@ -278,12 +284,68 @@ def return_misc_loan(destination_account, source, reason, amount):
             transaction_type="MISC_LOAN_RETURN",
             project=None,
             amount=amount,
-            source=f"Wallet: {source.account_name} ({source.pk})",
-            destination=f"Lender: {destination_account.lender.name} ({destination_account.pk})",
+            source_content_type=ContentType.objects.get_for_model(source),
+            source_object_id=source.pk,
+            destination_content_type=ContentType.objects.get_for_model(
+                destination_account
+            ),
+            destination_object_id=destination_account.pk,
             reason=reason,
         )
 
-        return True, "Transaction successful"
+        return (
+            True,
+            f"Loan return of {amount} form {source.account_name} was successful",
+        )
 
     except Exception as e:
         return False, f"An error occurred while processing the payment: {str(e)}"
+
+
+# VALIDATION ✔
+@transaction.atomic
+def add_cash_to_project(project_id, amount, reason):
+    try:
+        project = Project.objects.select_for_update().get(pk=project_id)
+        project.project_cash += amount
+        project.project_account_balance -= amount
+        project.save(update_fields=["project_cash", "project_account_balance"])
+
+        Ledger.objects.create(
+            transaction_type="TRANSFER",
+            project=project,
+            amount=amount,
+            source_content_type=ContentType.objects.get_for_model(project),
+            source_object_id=project.pk,
+            destination_content_type=ContentType.objects.get_for_model(project),
+            destination_object_id=project.pk,
+            reason=reason,
+        )
+        return True, "Transaction successful"
+    except Exception as e:
+        return False, f"An error occurred while processing the payment: {str(e)}"
+
+
+# VALIDATION ✔
+@transaction.atomic
+def add_general_cash_in_hand(amount, source, reason):
+    try:
+        cashinhand = CashInHand.objects.select_for_update().first()
+        cashinhand.balance += amount
+        cashinhand.save()
+        account = source
+        account.balance -= amount
+        account.save()
+
+        Ledger.objects.create(
+            transaction_type="ADD_CASH",
+            amount=amount,
+            source_content_type=ContentType.objects.get_for_model(source),
+            source_object_id=source.pk,
+            destination_content_type=ContentType.objects.get_for_model(cashinhand),
+            destination_object_id=cashinhand.pk,
+            reason=reason,
+        )
+        return True, "Transaction successful"
+    except Exception as e:
+        return False, f"A Fatal error occurred while processing the payment: {str(e)}"
