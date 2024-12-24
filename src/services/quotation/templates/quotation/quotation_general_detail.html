@@ -35,15 +35,24 @@
                                 <div class="card-header">
                                     <div class="row align-items-center">
                                         <div class="col">
-                                            <h3 class="card-title mb-1">{{ quotation.quotation_number }}</h3>
+                                            {% if quotation.status == 'QUOTE' or quotation.status == 'INVOICED' %}
+                                                <a href="{% url 'quotation:general_edit' quotation.pk %}"><h3
+                                                        class="card-title mb-1">{{ quotation.quotation_number }}</h3>
+                                                </a>
+                                            {% else %}
+                                                <h3 class="card-title mb-1">{{ quotation.quotation_number }}</h3>
+                                            {% endif %}
                                             <p class="text-muted m-0 p-0"><b>Subject: </b>{{ quotation.subject }}</p>
                                             <p class="text-muted m-0 p-0"><b>Description: </b>{{ quotation.notes }}</p>
                                         </div><!--end col-->
                                         <div class="col-auto">
-                                            <a class="mb-2 text-muted"
-                                               href="{% url 'quotation:edit' quotation.pk %}">
-                                                <i class="fa fa-edit mb-4 me-1"></i>Edit
-                                            </a>
+                                            {% if quotation.status == 'QUOTE' or quotation.status == 'INVOICED' %}
+                                                <a class="mb-2 text-muted"
+                                                   href="{% url 'quotation:general_update' quotation.pk %}">
+                                                    <i class="fa fa-edit mb-4 me-1"></i>Edit
+                                                </a>
+                                            {% else %}
+                                            {% endif %}
                                         </div><!--end col-->
                                     </div>  <!--end row-->
                                 </div><!--end card-header-->
