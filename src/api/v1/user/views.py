@@ -1,5 +1,7 @@
-import core.settings as st
+from django.conf import settings
+from django.shortcuts import get_object_or_404
 from django.db import transaction
+from django.db.models import Q, F
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
@@ -13,7 +15,7 @@ class InitiateVerificationView(APIView):
     Headers: X-API-KEY: <your_secret_key>
     Payload: {"user_uuid": "client_user_123"}
     """
-    authentication_classes = []  # We handle custom API Key auth manually here
+    authentication_classes = []
     permission_classes = []
 
     def post(self, request):
@@ -33,17 +35,11 @@ class InitiateVerificationView(APIView):
                 status=status.HTTP_401_UNAUTHORIZED
             )
 
-        # 2. Check Active Status & Quota
+        # 2. Check Active Status of Key
         if not api_key.is_active:
             return Response(
                 {"error": "API Key is disabled"},
                 status=status.HTTP_403_FORBIDDEN
-            )
-
-        if not api_key.has_remaining_quota:
-            return Response(
-                {"error": "Quota exceeded for this API Key"},
-                status=status.HTTP_402_PAYMENT_REQUIRED
             )
 
         # 3. Validate Payload
@@ -53,7 +49,39 @@ class InitiateVerificationView(APIView):
 
         user_uuid = serializer.validated_data['user_uuid']
 
-        # 4. Atomic Transaction: Create Session & Deduct Quota
+        # ---------------------------------------------------------
+        # 4. DUPLICATE CHECK
+        # Check if there is an existing session that is NOT terminal (Approved/Rejected)
+        # ---------------------------------------------------------
+        existing_session = VerificationSession.objects.filter(
+            client=api_key.client,
+            user_uuid=user_uuid
+        ).exclude(
+            status__in=['APPROVED', 'REJECTED']
+        ).first()
+
+        if existing_session:
+            return Response({
+                "status": "warning",
+                "message": "A verification session for this user UUID already exists.",
+                "data": {
+                    "session_id": existing_session.id,
+                    "verification_url": f"{settings.BASE_URL}/session/{existing_session.id}/verify/",
+                    "mode": "TEST" if existing_session.is_test_mode else "LIVE"
+                }
+            }, status=status.HTTP_200_OK)
+
+        # ---------------------------------------------------------
+        # 5. NEW SESSION CREATION (If no active session exists)
+        # ---------------------------------------------------------
+
+        # Check Quota ONLY if we are creating a new session
+        if not api_key.has_remaining_quota:
+            return Response(
+                {"error": "Quota exceeded for this API Key"},
+                status=status.HTTP_402_PAYMENT_REQUIRED
+            )
+
         try:
             with transaction.atomic():
                 # Create the session
@@ -65,29 +93,23 @@ class InitiateVerificationView(APIView):
                     progress={"initiated": True}
                 )
 
-                # Deduct quota (increment usage)
-                # We use F() expression to avoid race conditions
-                from django.db.models import F
+                # Deduct quota safely
                 api_key.usage_count = F('usage_count') + 1
                 api_key.save()
 
-                # Refresh to get the actual int value if needed later,
-                # but not strictly necessary for the response.
-
         except Exception as e:
+            # Log the error here in a real app
             return Response(
                 {"error": "System error creating session"},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
-        # 5. Construct the Response
-        verification_link = f"{st.BASE_URL}/verify/session/{session.id}"
-
         return Response({
             "status": "success",
+            "message": f"Verification session created successfully in {api_key.environment} mode.",
             "data": {
                 "session_id": session.id,
-                "verification_url": verification_link,
+                "verification_url": f"{settings.BASE_URL}/session/{session.id}/verify/",
                 "mode": api_key.environment
             }
         }, status=status.HTTP_201_CREATED)
