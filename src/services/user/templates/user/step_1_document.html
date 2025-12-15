@@ -16,22 +16,25 @@
 
     <div class="p-5 sm:p-6 min-h-[300px]">
 
+        <!-- SELECTION VIEW -->
         <div id="view-selection">
             <h2 class="text-lg sm:text-xl font-bold text-slate-900 mb-2">Select Document</h2>
             <p class="text-slate-500 text-sm mb-5 sm:mb-6">Choose the government ID you want to verify.</p>
 
             <div class="space-y-3">
-                <!-- Passport is coming soon: disabled and non-interactive -->
-                <button disabled aria-disabled="true" title="Passport verification coming soon" class="w-full flex items-center p-4 border-2 border-slate-200 rounded-xl opacity-60 cursor-not-allowed touch-manipulation group" tabindex="-1">
-                    <div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mr-4 shrink-0 group-hover:scale-110 transition-transform">
+
+                <button disabled class="w-full flex items-center p-4 border-2 border-slate-100 bg-slate-50 rounded-xl opacity-60 cursor-not-allowed relative overflow-hidden">
+                    <div class="w-10 h-10 bg-slate-200 text-slate-400 rounded-full flex items-center justify-center mr-4 shrink-0">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></svg>
                     </div>
                     <div class="text-left">
-                        <div class="flex items-center gap-2">
-                            <span class="block font-semibold text-slate-700 text-sm sm:text-base">Passport</span>
-                            <span class="inline-block text-[10px] bg-yellow-100 text-yellow-800 px-2 py-0.5 rounded-full">Coming soon</span>
-                        </div>
+                        <span class="block font-semibold text-slate-500 text-sm sm:text-base">Passport</span>
                         <span class="text-xs text-slate-400">Front page only</span>
+                    </div>
+                    <div class="absolute right-4 top-1/2 -translate-y-1/2">
+                        <span class="px-2 py-1 bg-amber-100 text-amber-700 text-[10px] font-bold uppercase tracking-wide rounded-md border border-amber-200">
+                            Coming Soon
+                        </span>
                     </div>
                 </button>
 
@@ -47,64 +50,74 @@
             </div>
         </div>
 
+        <!-- REVIEW VIEW -->
         <div id="view-review" class="hidden flex flex-col h-full">
             <div class="flex items-center justify-between mb-6">
                 <h2 class="text-lg sm:text-xl font-bold text-slate-900">Upload Scans</h2>
-                <button onclick="resetSelection()" class="text-xs text-blue-600 font-medium hover:underline">Change Doc</button>
+                <button onclick="resetSelection()" class="text-xs text-blue-600 font-medium hover:underline touch-manipulation">Change Doc</button>
             </div>
 
             <div class="space-y-4 flex-1">
 
+                <!-- FRONT SIDE SLOT -->
                 <div id="slot-front" class="border-2 border-dashed border-slate-200 rounded-xl p-1 transition-all">
-                    <button onclick="startCameraFlow('front')" id="btn-front-empty" class="w-full h-16 flex items-center justify-center gap-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors">
+                    <button onclick="startCameraFlow('front')" id="btn-front-empty" class="w-full h-16 flex items-center justify-center gap-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors touch-manipulation">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" /></svg>
                         <span class="font-medium text-sm">Scan Front Side</span>
                     </button>
-
                     <div id="ui-front-filled" class="hidden flex items-center justify-between p-2 pl-3 bg-slate-50 rounded-lg border border-slate-100">
                         <div class="flex items-center gap-3">
-                            <img id="img-front-preview" src="" class="w-10 h-10 object-cover rounded-md border border-slate-200 bg-white">
+                            <img id="img-front-preview" src="" alt="Front side preview" class="w-10 h-10 object-cover rounded-md border border-slate-200 bg-white">
                             <div>
                                 <p class="text-sm font-semibold text-slate-700">Front Side</p>
                                 <p class="text-[10px] text-green-600 font-medium flex items-center gap-1">
-                                    <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+                                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
                                     Captured
                                 </p>
                             </div>
                         </div>
-                        <button onclick="deleteImage('front')" class="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors">
-                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
-                        </button>
+                        <div class="flex items-center gap-1">
+                            <button onclick="viewImage('front')" class="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors touch-manipulation" title="View Image" aria-label="View front side image">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+                            </button>
+                            <button onclick="deleteImage('front')" id="delete-btn-front" class="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors touch-manipulation" title="Delete" aria-label="Delete front side image">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
+                <!-- BACK SIDE SLOT -->
                 <div id="slot-back" class="border-2 border-dashed border-slate-200 rounded-xl p-1 transition-all">
-                    <button onclick="startCameraFlow('back')" id="btn-back-empty" class="w-full h-16 flex items-center justify-center gap-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors">
+                    <button onclick="startCameraFlow('back')" id="btn-back-empty" class="w-full h-16 flex items-center justify-center gap-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors touch-manipulation">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
                         <span class="font-medium text-sm">Scan Back Side</span>
                     </button>
-
-                     <div id="ui-back-filled" class="hidden flex items-center justify-between p-2 pl-3 bg-slate-50 rounded-lg border border-slate-100">
+                    <div id="ui-back-filled" class="hidden flex items-center justify-between p-2 pl-3 bg-slate-50 rounded-lg border border-slate-100">
                         <div class="flex items-center gap-3">
-                            <img id="img-back-preview" src="" class="w-10 h-10 object-cover rounded-md border border-slate-200 bg-white">
+                            <img id="img-back-preview" src="" alt="Back side preview" class="w-10 h-10 object-cover rounded-md border border-slate-200 bg-white">
                             <div>
                                 <p class="text-sm font-semibold text-slate-700">Back Side</p>
                                 <p class="text-[10px] text-green-600 font-medium flex items-center gap-1">
-                                    <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+                                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
                                     Captured
                                 </p>
                             </div>
                         </div>
-                        <button onclick="deleteImage('back')" class="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors">
-                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
-                        </button>
-                     </div>
+                        <div class="flex items-center gap-1">
+                            <button onclick="viewImage('back')" class="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors touch-manipulation" title="View Image" aria-label="View back side image">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+                            </button>
+                            <button onclick="deleteImage('back')" id="delete-btn-back" class="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors touch-manipulation" title="Delete" aria-label="Delete back side image">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                            </button>
+                        </div>
+                    </div>
                 </div>
-
             </div>
 
             <div class="mt-8 pt-4 border-t border-slate-100">
-                <button id="btn-submit" onclick="submitDocuments()" disabled class="w-full py-3.5 bg-slate-900 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-all shadow-lg shadow-slate-900/20 active:scale-[0.98]">
+                <button id="btn-submit" onclick="submitDocuments()" disabled class="w-full py-3.5 bg-slate-900 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-all shadow-lg shadow-slate-900/20 active:scale-[0.98] touch-manipulation">
                     Continue to Selfie
                 </button>
             </div>
@@ -113,8 +126,8 @@
     </div>
 </div>
 
+<!-- CAMERA MODAL (will be portaled to body) -->
 <div id="camera-modal" class="fixed inset-0 z-[99999] bg-black w-full hidden flex-col overflow-hidden touch-none" style="height: 100vh; height: 100dvh;">
-
     <video id="webcam-video" autoplay playsinline muted class="absolute inset-0 w-full h-full object-cover z-0"></video>
 
     <div class="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
@@ -123,20 +136,16 @@
             <div class="absolute top-0 right-0 w-6 h-6 border-t-4 border-r-4 border-white rounded-tr-lg -mt-[2px] -mr-[2px]"></div>
             <div class="absolute bottom-0 left-0 w-6 h-6 border-b-4 border-l-4 border-white rounded-bl-lg -mb-[2px] -ml-[2px]"></div>
             <div class="absolute bottom-0 right-0 w-6 h-6 border-b-4 border-r-4 border-white rounded-br-lg -mb-[2px] -mr-[2px]"></div>
-
             <div class="absolute top-0 left-0 w-full h-0.5 bg-blue-500 shadow-[0_0_15px_rgba(59,130,246,1)] animate-[scan_3s_linear_infinite]"></div>
-
-            <div class="absolute -bottom-16 left-0 right-0 text-center px-4">
-                <span class="inline-block px-4 py-2 bg-black/60 backdrop-blur-md rounded-full text-white text-xs sm:text-sm font-medium border border-white/10" id="camera-instruction">
-                    Align Front of Card
-                </span>
+            <div class="absolute -bottom-12 sm:-bottom-16 left-0 right-0 text-center px-4">
+                <span class="inline-block px-4 py-2 bg-black/60 backdrop-blur-md rounded-full text-white text-xs sm:text-sm font-medium border border-white/10" id="camera-instruction">Align Card</span>
             </div>
         </div>
     </div>
 
     <div class="absolute inset-0 z-20 flex flex-col justify-between" style="padding-top: max(env(safe-area-inset-top), 16px); padding-bottom: max(env(safe-area-inset-bottom), 16px);">
         <div class="flex justify-between items-center px-4 mt-2">
-            <button onclick="closeCamera()" class="p-3 bg-black/40 backdrop-blur-md rounded-full text-white hover:bg-black/60 active:scale-95 transition-all">
+            <button onclick="closeCamera()" class="p-3 bg-black/40 backdrop-blur-md rounded-full text-white hover:bg-black/60 active:scale-95 transition-all touch-manipulation" aria-label="Close camera">
                 <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
             </button>
             <div class="px-3 py-1 bg-black/40 backdrop-blur-md rounded-full border border-white/10 flex items-center gap-2">
@@ -145,9 +154,8 @@
             </div>
             <div class="w-12"></div>
         </div>
-
-        <div class="flex flex-col items-center justify-end pb-8 bg-gradient-to-t from-black/90 via-black/50 to-transparent pt-20">
-            <button onclick="takePhoto()" class="group relative touch-manipulation">
+        <div class="flex flex-col items-center justify-end pb-6 sm:pb-8 bg-gradient-to-t from-black/90 via-black/50 to-transparent pt-20">
+            <button onclick="takePhoto()" class="group relative touch-manipulation" aria-label="Capture photo">
                 <div class="w-20 h-20 rounded-full border-[5px] border-white flex items-center justify-center shadow-lg transition-transform active:scale-95">
                     <div class="w-16 h-16 bg-white rounded-full transition-colors"></div>
                 </div>
@@ -157,108 +165,224 @@
     </div>
 </div>
 
+<!-- IMAGE VIEWER MODAL (will be portaled to body) -->
+<div id="image-viewer-modal" class="fixed inset-0 z-[100000] bg-black/95 hidden flex-col items-center justify-center p-4 touch-none">
+    <button onclick="closeImageViewer()" class="absolute top-4 right-4 p-3 bg-white/10 rounded-full text-white hover:bg-white/20 z-50 touch-manipulation" aria-label="Close image viewer">
+        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+    </button>
+    <img id="full-image-src" src="" alt="Document scan preview" class="max-w-full max-h-[90vh] object-contain rounded-lg shadow-2xl border border-white/10">
+    <p class="text-white/60 text-sm mt-4 font-medium" id="viewer-label">Document Scan</p>
+</div>
+
 <canvas id="capture-canvas" class="hidden"></canvas>
 
 <style>
-    @keyframes scan { 0% { top: 0%; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
-    button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-    #camera-modal * { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+    @keyframes scan {
+        0% { top: 0%; opacity: 0; }
+        15% { opacity: 1; }
+        85% { opacity: 1; }
+        100% { top: 100%; opacity: 0; }
+    }
+    button {
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+    }
+    #camera-modal *, #image-viewer-modal * {
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        user-select: none;
+    }
 </style>
 
 <script>
-    // --- Elements ---
+    // --- Global State ---
     const cameraModal = document.getElementById('camera-modal');
+    const imageViewerModal = document.getElementById('image-viewer-modal');
     const video = document.getElementById('webcam-video');
     const canvas = document.getElementById('capture-canvas');
-
-    // View Containers
     const viewSelection = document.getElementById('view-selection');
     const viewReview = document.getElementById('view-review');
-
-    // Review Slots
     const slotBack = document.getElementById('slot-back');
     const btnSubmit = document.getElementById('btn-submit');
 
-    // --- State Variables ---
     let stream = null;
     let selectedDocType = '';
-    let currentCaptureSide = ''; // 'front' or 'back'
+    let currentCaptureSide = '';
+    let images = { front: null, back: null };
+    let deleteTimeouts = { front: null, back: null };
 
-    // Captured Data (Blobs or DataURLs)
-    let images = {
-        front: null,
-        back: null
-    };
-
-    // Portal Modal on Load
+    // --- Portal modals to body ---
     document.addEventListener("DOMContentLoaded", function() {
-        document.body.appendChild(cameraModal);
+        if (cameraModal) document.body.appendChild(cameraModal);
+        if (imageViewerModal) document.body.appendChild(imageViewerModal);
+
+        // Try to restore state from sessionStorage
+        tryRestoreState();
+
+        // Add keyboard navigation
+        setupKeyboardHandlers();
     });
 
-    // --- STEP 1: SELECT DOCUMENT ---
+    // --- State Persistence ---
+    function tryRestoreState() {
+        try {
+            const savedFront = sessionStorage.getItem('kyc_temp_front');
+            const savedBack = sessionStorage.getItem('kyc_temp_back');
+            const savedDocType = sessionStorage.getItem('kyc_temp_doctype');
+
+            if (savedDocType) {
+                selectedDocType = savedDocType;
+                viewSelection.classList.add('hidden');
+                viewReview.classList.remove('hidden');
+
+                if (savedDocType === 'Passport') {
+                    slotBack.classList.add('hidden');
+                }
+            }
+
+            if (savedFront) {
+                images.front = savedFront;
+                updateSlotUI('front');
+            }
+
+            if (savedBack) {
+                images.back = savedBack;
+                updateSlotUI('back');
+            }
+
+            checkSubmissionStatus();
+        } catch (e) {
+            console.warn('Could not restore state:', e);
+        }
+    }
+
+    function saveState() {
+        try {
+            sessionStorage.setItem('kyc_temp_doctype', selectedDocType);
+            if (images.front) sessionStorage.setItem('kyc_temp_front', images.front);
+            if (images.back) sessionStorage.setItem('kyc_temp_back', images.back);
+        } catch (e) {
+            console.warn('Could not save state:', e);
+        }
+    }
+
+    function clearState() {
+        try {
+            sessionStorage.removeItem('kyc_temp_front');
+            sessionStorage.removeItem('kyc_temp_back');
+            sessionStorage.removeItem('kyc_temp_doctype');
+        } catch (e) {
+            console.warn('Could not clear state:', e);
+        }
+    }
+
+    // --- Document Selection ---
     function selectDocumentType(type) {
         selectedDocType = type;
-
-        // Hide Selection, Show Review
         viewSelection.classList.add('hidden');
         viewReview.classList.remove('hidden');
 
-        // Configure UI based on type
         if (type === 'Passport') {
-            slotBack.classList.add('hidden'); // Passports don't need back
+            slotBack.classList.add('hidden');
         } else {
             slotBack.classList.remove('hidden');
         }
 
+        saveState();
         checkSubmissionStatus();
     }
 
+    let resetConfirmTimeout = null;
+    let isResetConfirming = false;
+
     function resetSelection() {
-        // Clear data
+        const changeBtn = document.querySelector('[onclick="resetSelection()"]');
+
+        // First click - show confirmation
+        if (!isResetConfirming) {
+            isResetConfirming = true;
+            changeBtn.innerHTML = 'Tap again to confirm';
+            changeBtn.classList.remove('text-blue-600');
+            changeBtn.classList.add('text-red-600', 'font-bold');
+
+            // Reset after 3 seconds
+            resetConfirmTimeout = setTimeout(() => {
+                isResetConfirming = false;
+                changeBtn.innerHTML = 'Change Doc';
+                changeBtn.classList.remove('text-red-600', 'font-bold');
+                changeBtn.classList.add('text-blue-600');
+            }, 3000);
+            return;
+        }
+
+        // Second click - actually reset
+        clearTimeout(resetConfirmTimeout);
+        isResetConfirming = false;
+        changeBtn.innerHTML = 'Change Doc';
+        changeBtn.classList.remove('text-red-600', 'font-bold');
+        changeBtn.classList.add('text-blue-600');
+
         images.front = null;
         images.back = null;
-
-        // Reset UI Slots
+        selectedDocType = '';
         updateSlotUI('front');
         updateSlotUI('back');
-
-        // Switch Views
         viewReview.classList.add('hidden');
         viewSelection.classList.remove('hidden');
+        clearState();
     }
 
-    // --- STEP 2: CAMERA FLOW ---
+    // --- Camera Functions ---
     async function startCameraFlow(side) {
         currentCaptureSide = side;
-
-        // Update Instruction Text
         const text = side === 'front' ? 'Align Front of Card' : 'Align Back of Card';
         document.getElementById('camera-instruction').innerText = text;
 
+        // Show loading indicator
+        showCameraLoading();
+
         try {
             const constraints = {
-                video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } },
+                video: {
+                    facingMode: "environment",
+                    width: { ideal: 1920 },
+                    height: { ideal: 1080 }
+                },
                 audio: false
             };
+
             stream = await navigator.mediaDevices.getUserMedia(constraints);
             video.srcObject = stream;
 
-            // Lock Scroll
+            // Wait for video to be ready
+            await new Promise((resolve) => {
+                video.onloadedmetadata = resolve;
+            });
+
+            hideCameraLoading();
+
+            // Lock body scroll
             document.body.style.position = 'fixed';
             document.body.style.width = '100%';
             document.body.style.overflow = 'hidden';
 
-            // Show Modal
+            // Show modal
             cameraModal.classList.remove('hidden');
             cameraModal.classList.add('flex');
 
-            // Orientation Lock (Mobile)
+            // Lock orientation
             if (screen.orientation && screen.orientation.lock) {
-                try { await screen.orientation.lock('portrait').catch(() => {}); } catch (e) {}
+                try {
+                    await screen.orientation.lock('portrait').catch(() => {});
+                } catch (e) {
+                    console.log('Orientation lock not supported');
+                }
             }
 
         } catch (err) {
-            alert("Camera access denied.");
+            console.error('Camera error:', err);
+            hideCameraLoading();
+            showCameraError(err);
         }
     }
 
@@ -267,111 +391,273 @@
             stream.getTracks().forEach(track => track.stop());
             stream = null;
         }
+
+        // Restore body scroll
         document.body.style.position = '';
         document.body.style.width = '';
         document.body.style.overflow = '';
+
+        // Hide modal
         cameraModal.classList.add('hidden');
         cameraModal.classList.remove('flex');
 
+        // Unlock orientation
         if (screen.orientation && screen.orientation.unlock) {
-            try { screen.orientation.unlock(); } catch (e) {}
+            try {
+                screen.orientation.unlock();
+            } catch (e) {
+                console.log('Orientation unlock not supported');
+            }
         }
     }
 
-    // --- STEP 3: CAPTURE & STORE ---
     function takePhoto() {
-        if (video.videoWidth === 0) return;
+        // Validate video is ready
+        if (!video.videoWidth || !video.videoHeight) {
+            console.warn('Video not ready');
+            return;
+        }
 
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
+        // Resize to reasonable dimensions (max 1920x1080)
+        const maxWidth = 1920;
+        const maxHeight = 1080;
+        let width = video.videoWidth;
+        let height = video.videoHeight;
+
+        if (width > maxWidth || height > maxHeight) {
+            const ratio = Math.min(maxWidth / width, maxHeight / height);
+            width = Math.floor(width * ratio);
+            height = Math.floor(height * ratio);
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+
         const ctx = canvas.getContext('2d');
-        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        ctx.drawImage(video, 0, 0, width, height);
 
-        // Visual Flash
+        // Show flash effect
         const flash = document.createElement('div');
-        flash.className = 'fixed inset-0 bg-white z-[100000] pointer-events-none transition-opacity duration-300';
+        flash.className = 'fixed inset-0 bg-white z-[100000] pointer-events-none';
+        flash.style.opacity = '0.9';
         document.body.appendChild(flash);
-        setTimeout(() => flash.style.opacity = '0', 50);
-        setTimeout(() => flash.remove(), 350);
-
-        // Store Image
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
-        images[currentCaptureSide] = dataUrl;
-
-        // Haptic
-        if (navigator.vibrate) navigator.vibrate(50);
 
         setTimeout(() => {
-            closeCamera();
-            updateSlotUI(currentCaptureSide);
-            checkSubmissionStatus();
-        }, 500);
+            flash.style.transition = 'opacity 0.2s ease-out';
+            flash.style.opacity = '0';
+            setTimeout(() => flash.remove(), 200);
+        }, 80);
+
+        // Haptic feedback
+        if (navigator.vibrate) navigator.vibrate(50);
+
+        // Convert to data URL (with compression)
+        canvas.toBlob((blob) => {
+            if (blob) {
+                const reader = new FileReader();
+                reader.onloadend = () => {
+                    images[currentCaptureSide] = reader.result;
+                    saveState();
+
+                    setTimeout(() => {
+                        closeCamera();
+                        updateSlotUI(currentCaptureSide);
+                        checkSubmissionStatus();
+                    }, 300);
+                };
+                reader.readAsDataURL(blob);
+            }
+        }, 'image/jpeg', 0.85);
     }
 
-    // --- UI HELPERS ---
+    // --- Image Management ---
     function updateSlotUI(side) {
         const btnEmpty = document.getElementById(`btn-${side}-empty`);
         const uiFilled = document.getElementById(`ui-${side}-filled`);
         const imgPreview = document.getElementById(`img-${side}-preview`);
         const container = document.getElementById(`slot-${side}`);
+        const deleteBtn = document.getElementById(`delete-btn-${side}`);
 
         if (images[side]) {
-            // Show Filled State
             btnEmpty.classList.add('hidden');
             uiFilled.classList.remove('hidden');
             uiFilled.classList.add('flex');
             imgPreview.src = images[side];
-
-            // Style container
             container.classList.remove('border-dashed', 'border-slate-200');
             container.classList.add('border-solid', 'border-blue-200', 'bg-blue-50/20');
         } else {
-            // Show Empty State
             btnEmpty.classList.remove('hidden');
             uiFilled.classList.add('hidden');
             uiFilled.classList.remove('flex');
             imgPreview.src = '';
-
-            // Style container
             container.classList.add('border-dashed', 'border-slate-200');
             container.classList.remove('border-solid', 'border-blue-200', 'bg-blue-50/20');
         }
+
+        // Reset delete button state
+        resetDeleteButton(deleteBtn, side);
     }
 
     function deleteImage(side) {
-        if (confirm('Are you sure you want to delete this scan?')) {
+        const deleteBtn = document.getElementById(`delete-btn-${side}`);
+
+        // Check if already in confirm state
+        if (deleteBtn.classList.contains('confirming')) {
+            // Actually delete
+            clearTimeout(deleteTimeouts[side]);
             images[side] = null;
             updateSlotUI(side);
             checkSubmissionStatus();
+            saveState();
+            return;
         }
+
+        // Enter confirm state
+        deleteBtn.classList.add('confirming');
+        deleteBtn.innerHTML = `<span class="text-xs font-semibold">Tap Again</span>`;
+        deleteBtn.classList.remove('hover:text-red-500', 'hover:bg-red-50');
+        deleteBtn.classList.add('bg-red-500', 'text-white');
+
+        // Reset after 3 seconds
+        deleteTimeouts[side] = setTimeout(() => {
+            resetDeleteButton(deleteBtn, side);
+        }, 3000);
+    }
+
+    function resetDeleteButton(btn, side) {
+        if (!btn) return;
+        clearTimeout(deleteTimeouts[side]);
+        btn.classList.remove('confirming', 'bg-red-500', 'text-white');
+        btn.classList.add('hover:text-red-500', 'hover:bg-red-50');
+        btn.innerHTML = `<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>`;
+    }
+
+    function viewImage(side) {
+        if (!images[side]) return;
+        document.getElementById('full-image-src').src = images[side];
+        document.getElementById('viewer-label').innerText = side === 'front' ? 'Front Side Scan' : 'Back Side Scan';
+        imageViewerModal.classList.remove('hidden');
+        imageViewerModal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeImageViewer() {
+        imageViewerModal.classList.add('hidden');
+        imageViewerModal.classList.remove('flex');
+        document.body.style.overflow = '';
     }
 
     function checkSubmissionStatus() {
-        let isValid = false;
-
-        if (selectedDocType === 'Passport') {
-            isValid = !!images.front;
-        } else {
-            // National ID requires both
-            isValid = !!images.front && !!images.back;
-        }
-
+        const isValid = selectedDocType === 'Passport'
+            ? !!images.front
+            : !!images.front && !!images.back;
         btnSubmit.disabled = !isValid;
     }
 
+    // --- Submission ---
     function submitDocuments() {
+        if (btnSubmit.disabled) return;
+
         btnSubmit.innerHTML = `<svg class="animate-spin h-5 w-5 text-white mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>`;
+        btnSubmit.disabled = true;
 
-        // Simulate API Upload delay
+        // In production, upload images here
+        // uploadImages().then(() => { ... })
+
+        // For now, keep in sessionStorage and navigate
         setTimeout(() => {
-            // In a real app, you would POST to server here
-            // window.location.href = '/verify/{{ session_token }}/step-2-selfie/';
-            console.log("Proceeding to Selfie...");
+            // Correct Django URL structure (assuming you have session_token available)
+            // window.location.href = `/verify/{{ session_token }}/step-2-selfie/`;
 
-            // For now, assuming you have the logic to change URL:
-            window.location.href = "step_2_selfie.html" // Update this to your real django URL
+            // For testing, just navigate
+            window.location.href = "step-2-selfie.html";
         }, 1500);
     }
+
+    // --- Helper Functions ---
+    function showCameraLoading() {
+        const loading = document.createElement('div');
+        loading.id = 'camera-loading';
+        loading.className = 'fixed inset-0 z-[99998] bg-black/80 flex items-center justify-center';
+        loading.innerHTML = `
+            <div class="text-white text-center">
+                <svg class="animate-spin h-10 w-10 mx-auto mb-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <p class="font-medium">Starting camera...</p>
+            </div>
+        `;
+        document.body.appendChild(loading);
+    }
+
+    function hideCameraLoading() {
+        const loading = document.getElementById('camera-loading');
+        if (loading) loading.remove();
+    }
+
+    function showCameraError(err) {
+        const errorMsg = err.name === 'NotAllowedError'
+            ? 'Camera access was denied. Please allow camera access in your browser settings.'
+            : 'Unable to access camera. Please ensure your device has a camera and try again.';
+
+        const errorDiv = document.createElement('div');
+        errorDiv.id = 'camera-error';
+        errorDiv.className = 'fixed inset-0 z-[99999] bg-black/90 flex items-center justify-center p-6';
+        errorDiv.innerHTML = `
+            <div class="bg-white rounded-2xl p-6 max-w-sm text-center">
+                <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900 mb-2">Camera Access Required</h3>
+                <p class="text-sm text-slate-600 mb-6">${errorMsg}</p>
+                <div class="space-y-2">
+                    <button onclick="retryCamera()" class="w-full py-3 bg-blue-600 text-white rounded-xl font-medium touch-manipulation">Try Again</button>
+                    <button onclick="closeErrorModal()" class="w-full py-3 text-slate-600 touch-manipulation">Cancel</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(errorDiv);
+    }
+
+    function retryCamera() {
+        closeErrorModal();
+        startCameraFlow(currentCaptureSide);
+    }
+
+    function closeErrorModal() {
+        const errorDiv = document.getElementById('camera-error');
+        if (errorDiv) errorDiv.remove();
+    }
+
+    // --- Keyboard Navigation ---
+    function setupKeyboardHandlers() {
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (!cameraModal.classList.contains('hidden')) {
+                    closeCamera();
+                } else if (!imageViewerModal.classList.contains('hidden')) {
+                    closeImageViewer();
+                }
+            }
+        });
+    }
+
+    // --- Cleanup ---
+    window.addEventListener('pagehide', () => {
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+        }
+    });
+
+    window.addEventListener('popstate', function(event) {
+        if (!cameraModal.classList.contains('hidden')) {
+            event.preventDefault();
+            closeCamera();
+            history.pushState(null, '', window.location.href);
+        }
+    });
 </script>
 {% endblock %}
-
