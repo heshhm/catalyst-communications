@@ -2,7 +2,8 @@
 
 {% block content %}
 
-<div id="selection-view" class="bg-white/90 backdrop-blur-sm border border-white ring-1 ring-slate-900/5 rounded-2xl shadow-xl overflow-hidden transition-all duration-300 w-full max-w-md mx-auto">
+<div id="main-card" class="bg-white/90 backdrop-blur-sm border border-white ring-1 ring-slate-900/5 rounded-2xl shadow-xl overflow-hidden transition-all duration-300 w-full max-w-md mx-auto">
+
     <div class="px-5 sm:px-6 pt-5 sm:pt-6 pb-2">
         <div class="flex items-center justify-between text-xs font-medium text-slate-400 mb-3 sm:mb-4">
             <span class="text-blue-600">Step 1 of 3</span>
@@ -13,61 +14,130 @@
         </div>
     </div>
 
-    <div class="p-5 sm:p-6">
-        <h2 class="text-lg sm:text-xl font-bold text-slate-900 mb-2">Select Document</h2>
-        <p class="text-slate-500 text-sm mb-5 sm:mb-6">Choose the ID you have handy.</p>
-        <div class="space-y-3">
-            <button onclick="startCameraFlow('Passport')" class="w-full flex items-center p-4 border-2 border-slate-200 rounded-xl hover:border-blue-500 hover:bg-blue-50/30 active:bg-blue-50/50 transition-all active:scale-[0.98] touch-manipulation">
-                <div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mr-4 shrink-0">
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></svg>
-                </div>
-                <span class="font-semibold text-slate-700 text-sm sm:text-base">Passport</span>
-            </button>
-            <button onclick="startCameraFlow('National ID')" class="w-full flex items-center p-4 border-2 border-slate-200 rounded-xl hover:border-blue-500 hover:bg-blue-50/30 active:bg-blue-50/50 transition-all active:scale-[0.98] touch-manipulation">
-                <div class="w-10 h-10 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center mr-4 shrink-0">
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0c0 .884-.5 2-2 2h4c-1.5 0-2-1.116-2-2z" /></svg>
-                </div>
-                <span class="font-semibold text-slate-700 text-sm sm:text-base">National ID</span>
-            </button>
+    <div class="p-5 sm:p-6 min-h-[300px]">
+
+        <div id="view-selection">
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 mb-2">Select Document</h2>
+            <p class="text-slate-500 text-sm mb-5 sm:mb-6">Choose the government ID you want to verify.</p>
+
+            <div class="space-y-3">
+                <!-- Passport is coming soon: disabled and non-interactive -->
+                <button disabled aria-disabled="true" title="Passport verification coming soon" class="w-full flex items-center p-4 border-2 border-slate-200 rounded-xl opacity-60 cursor-not-allowed touch-manipulation group" tabindex="-1">
+                    <div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mr-4 shrink-0 group-hover:scale-110 transition-transform">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></svg>
+                    </div>
+                    <div class="text-left">
+                        <div class="flex items-center gap-2">
+                            <span class="block font-semibold text-slate-700 text-sm sm:text-base">Passport</span>
+                            <span class="inline-block text-[10px] bg-yellow-100 text-yellow-800 px-2 py-0.5 rounded-full">Coming soon</span>
+                        </div>
+                        <span class="text-xs text-slate-400">Front page only</span>
+                    </div>
+                </button>
+
+                <button onclick="selectDocumentType('National ID')" class="w-full flex items-center p-4 border-2 border-slate-200 rounded-xl hover:border-blue-500 hover:bg-blue-50/30 active:bg-blue-50/50 transition-all active:scale-[0.98] touch-manipulation group">
+                    <div class="w-10 h-10 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center mr-4 shrink-0 group-hover:scale-110 transition-transform">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0c0 .884-.5 2-2 2h4c-1.5 0-2-1.116-2-2z" /></svg>
+                    </div>
+                    <div class="text-left">
+                        <span class="block font-semibold text-slate-700 text-sm sm:text-base">National ID</span>
+                        <span class="text-xs text-slate-400">Front and Back required</span>
+                    </div>
+                </button>
+            </div>
         </div>
+
+        <div id="view-review" class="hidden flex flex-col h-full">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-lg sm:text-xl font-bold text-slate-900">Upload Scans</h2>
+                <button onclick="resetSelection()" class="text-xs text-blue-600 font-medium hover:underline">Change Doc</button>
+            </div>
+
+            <div class="space-y-4 flex-1">
+
+                <div id="slot-front" class="border-2 border-dashed border-slate-200 rounded-xl p-1 transition-all">
+                    <button onclick="startCameraFlow('front')" id="btn-front-empty" class="w-full h-16 flex items-center justify-center gap-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" /></svg>
+                        <span class="font-medium text-sm">Scan Front Side</span>
+                    </button>
+
+                    <div id="ui-front-filled" class="hidden flex items-center justify-between p-2 pl-3 bg-slate-50 rounded-lg border border-slate-100">
+                        <div class="flex items-center gap-3">
+                            <img id="img-front-preview" src="" class="w-10 h-10 object-cover rounded-md border border-slate-200 bg-white">
+                            <div>
+                                <p class="text-sm font-semibold text-slate-700">Front Side</p>
+                                <p class="text-[10px] text-green-600 font-medium flex items-center gap-1">
+                                    <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+                                    Captured
+                                </p>
+                            </div>
+                        </div>
+                        <button onclick="deleteImage('front')" class="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="slot-back" class="border-2 border-dashed border-slate-200 rounded-xl p-1 transition-all">
+                    <button onclick="startCameraFlow('back')" id="btn-back-empty" class="w-full h-16 flex items-center justify-center gap-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50/50 rounded-lg transition-colors">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+                        <span class="font-medium text-sm">Scan Back Side</span>
+                    </button>
+
+                     <div id="ui-back-filled" class="hidden flex items-center justify-between p-2 pl-3 bg-slate-50 rounded-lg border border-slate-100">
+                        <div class="flex items-center gap-3">
+                            <img id="img-back-preview" src="" class="w-10 h-10 object-cover rounded-md border border-slate-200 bg-white">
+                            <div>
+                                <p class="text-sm font-semibold text-slate-700">Back Side</p>
+                                <p class="text-[10px] text-green-600 font-medium flex items-center gap-1">
+                                    <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+                                    Captured
+                                </p>
+                            </div>
+                        </div>
+                        <button onclick="deleteImage('back')" class="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                        </button>
+                     </div>
+                </div>
+
+            </div>
+
+            <div class="mt-8 pt-4 border-t border-slate-100">
+                <button id="btn-submit" onclick="submitDocuments()" disabled class="w-full py-3.5 bg-slate-900 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-all shadow-lg shadow-slate-900/20 active:scale-[0.98]">
+                    Continue to Selfie
+                </button>
+            </div>
+        </div>
+
     </div>
 </div>
 
-<!-- Camera Modal - Will be portaled to body via JS -->
 <div id="camera-modal" class="fixed inset-0 z-[99999] bg-black w-full hidden flex-col overflow-hidden touch-none" style="height: 100vh; height: 100dvh;">
 
     <video id="webcam-video" autoplay playsinline muted class="absolute inset-0 w-full h-full object-cover z-0"></video>
 
-    <!-- Scanning Frame Overlay -->
     <div class="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
         <div class="relative w-[85%] max-w-[380px] aspect-[1.586/1] rounded-xl shadow-[0_0_0_9999px_rgba(0,0,0,0.85)] border-2 border-white/30">
-            <!-- Corner Brackets -->
             <div class="absolute top-0 left-0 w-6 h-6 border-t-4 border-l-4 border-white rounded-tl-lg -mt-[2px] -ml-[2px]"></div>
             <div class="absolute top-0 right-0 w-6 h-6 border-t-4 border-r-4 border-white rounded-tr-lg -mt-[2px] -mr-[2px]"></div>
             <div class="absolute bottom-0 left-0 w-6 h-6 border-b-4 border-l-4 border-white rounded-bl-lg -mb-[2px] -ml-[2px]"></div>
             <div class="absolute bottom-0 right-0 w-6 h-6 border-b-4 border-r-4 border-white rounded-br-lg -mb-[2px] -mr-[2px]"></div>
 
-            <!-- Scanning Animation -->
             <div class="absolute top-0 left-0 w-full h-0.5 bg-blue-500 shadow-[0_0_15px_rgba(59,130,246,1)] animate-[scan_3s_linear_infinite]"></div>
 
-            <!-- Instruction Label -->
-            <div class="absolute -bottom-12 sm:-bottom-16 left-0 right-0 text-center px-4">
-                <span class="inline-block px-4 py-2 bg-black/60 backdrop-blur-md rounded-full text-white text-xs sm:text-sm font-medium border border-white/10" id="doc-type-label">
+            <div class="absolute -bottom-16 left-0 right-0 text-center px-4">
+                <span class="inline-block px-4 py-2 bg-black/60 backdrop-blur-md rounded-full text-white text-xs sm:text-sm font-medium border border-white/10" id="camera-instruction">
                     Align Front of Card
                 </span>
             </div>
         </div>
     </div>
 
-    <!-- Camera Controls Overlay -->
     <div class="absolute inset-0 z-20 flex flex-col justify-between" style="padding-top: max(env(safe-area-inset-top), 16px); padding-bottom: max(env(safe-area-inset-bottom), 16px);">
-
-        <!-- Top Bar -->
         <div class="flex justify-between items-center px-4 mt-2">
-            <button onclick="closeCamera()" class="p-3 bg-black/40 backdrop-blur-md rounded-full text-white hover:bg-black/60 active:scale-95 active:bg-black/80 transition-all touch-manipulation" aria-label="Close camera">
-                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
+            <button onclick="closeCamera()" class="p-3 bg-black/40 backdrop-blur-md rounded-full text-white hover:bg-black/60 active:scale-95 transition-all">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
             </button>
             <div class="px-3 py-1 bg-black/40 backdrop-blur-md rounded-full border border-white/10 flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
@@ -76,9 +146,8 @@
             <div class="w-12"></div>
         </div>
 
-        <!-- Bottom Capture Button -->
-        <div class="flex flex-col items-center justify-end pb-6 sm:pb-8 bg-gradient-to-t from-black/90 via-black/50 to-transparent pt-20">
-            <button onclick="takePhoto()" class="group relative touch-manipulation" aria-label="Capture photo">
+        <div class="flex flex-col items-center justify-end pb-8 bg-gradient-to-t from-black/90 via-black/50 to-transparent pt-20">
+            <button onclick="takePhoto()" class="group relative touch-manipulation">
                 <div class="w-20 h-20 rounded-full border-[5px] border-white flex items-center justify-center shadow-lg transition-transform active:scale-95">
                     <div class="w-16 h-16 bg-white rounded-full transition-colors"></div>
                 </div>
@@ -91,183 +160,218 @@
 <canvas id="capture-canvas" class="hidden"></canvas>
 
 <style>
-    @keyframes scan {
-        0% { top: 0%; opacity: 0; }
-        15% { opacity: 1; }
-        85% { opacity: 1; }
-        100% { top: 100%; opacity: 0; }
-    }
-
-    /* Improve touch response */
-    button {
-        -webkit-tap-highlight-color: transparent;
-        touch-action: manipulation;
-    }
-
-    /* Prevent context menu on long press */
-    #camera-modal * {
-        -webkit-touch-callout: none;
-        -webkit-user-select: none;
-        user-select: none;
-    }
+    @keyframes scan { 0% { top: 0%; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+    button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    #camera-modal * { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 </style>
 
 <script>
-    const selectionView = document.getElementById('selection-view');
+    // --- Elements ---
     const cameraModal = document.getElementById('camera-modal');
     const video = document.getElementById('webcam-video');
     const canvas = document.getElementById('capture-canvas');
-    let stream = null;
-    let currentDocType = '';
 
-    // Portal the modal to body on page load
+    // View Containers
+    const viewSelection = document.getElementById('view-selection');
+    const viewReview = document.getElementById('view-review');
+
+    // Review Slots
+    const slotBack = document.getElementById('slot-back');
+    const btnSubmit = document.getElementById('btn-submit');
+
+    // --- State Variables ---
+    let stream = null;
+    let selectedDocType = '';
+    let currentCaptureSide = ''; // 'front' or 'back'
+
+    // Captured Data (Blobs or DataURLs)
+    let images = {
+        front: null,
+        back: null
+    };
+
+    // Portal Modal on Load
     document.addEventListener("DOMContentLoaded", function() {
         document.body.appendChild(cameraModal);
     });
 
-    async function startCameraFlow(docType) {
-        currentDocType = docType;
-        document.getElementById('doc-type-label').innerText = `Align ${docType}`;
+    // --- STEP 1: SELECT DOCUMENT ---
+    function selectDocumentType(type) {
+        selectedDocType = type;
+
+        // Hide Selection, Show Review
+        viewSelection.classList.add('hidden');
+        viewReview.classList.remove('hidden');
+
+        // Configure UI based on type
+        if (type === 'Passport') {
+            slotBack.classList.add('hidden'); // Passports don't need back
+        } else {
+            slotBack.classList.remove('hidden');
+        }
+
+        checkSubmissionStatus();
+    }
+
+    function resetSelection() {
+        // Clear data
+        images.front = null;
+        images.back = null;
+
+        // Reset UI Slots
+        updateSlotUI('front');
+        updateSlotUI('back');
+
+        // Switch Views
+        viewReview.classList.add('hidden');
+        viewSelection.classList.remove('hidden');
+    }
+
+    // --- STEP 2: CAMERA FLOW ---
+    async function startCameraFlow(side) {
+        currentCaptureSide = side;
+
+        // Update Instruction Text
+        const text = side === 'front' ? 'Align Front of Card' : 'Align Back of Card';
+        document.getElementById('camera-instruction').innerText = text;
 
         try {
-            // Request camera with optimal settings for mobile
             const constraints = {
-                video: {
-                    facingMode: "environment",
-                    width: { ideal: 1920 },
-                    height: { ideal: 1080 }
-                },
+                video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } },
                 audio: false
             };
-
             stream = await navigator.mediaDevices.getUserMedia(constraints);
             video.srcObject = stream;
 
-            // Lock body scroll completely
+            // Lock Scroll
             document.body.style.position = 'fixed';
             document.body.style.width = '100%';
             document.body.style.overflow = 'hidden';
 
-            // Show modal
+            // Show Modal
             cameraModal.classList.remove('hidden');
             cameraModal.classList.add('flex');
 
-            // Lock screen orientation to portrait on mobile (if supported)
+            // Orientation Lock (Mobile)
             if (screen.orientation && screen.orientation.lock) {
-                try {
-                    await screen.orientation.lock('portrait').catch(() => {
-                        // Orientation lock not supported, continue anyway
-                    });
-                } catch (e) {
-                    console.log('Orientation lock not supported');
-                }
+                try { await screen.orientation.lock('portrait').catch(() => {}); } catch (e) {}
             }
 
         } catch (err) {
-            console.error('Camera error:', err);
-            alert("Unable to access camera. Please check your permissions and try again.");
+            alert("Camera access denied.");
         }
     }
 
     function closeCamera() {
-        // Stop all tracks
         if (stream) {
             stream.getTracks().forEach(track => track.stop());
             stream = null;
         }
-
-        // Restore body scroll
         document.body.style.position = '';
         document.body.style.width = '';
         document.body.style.overflow = '';
-
-        // Hide modal
         cameraModal.classList.add('hidden');
         cameraModal.classList.remove('flex');
 
-        // Unlock orientation
         if (screen.orientation && screen.orientation.unlock) {
-            try {
-                screen.orientation.unlock();
-            } catch (e) {
-                console.log('Orientation unlock not supported');
-            }
+            try { screen.orientation.unlock(); } catch (e) {}
         }
     }
 
+    // --- STEP 3: CAPTURE & STORE ---
     function takePhoto() {
-        // Ensure video is ready
-        if (video.videoWidth === 0 || video.videoHeight === 0) {
-            console.warn('Video not ready');
-            return;
-        }
+        if (video.videoWidth === 0) return;
 
-        // Set canvas to video dimensions
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
-
         const ctx = canvas.getContext('2d');
         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-        // Haptic feedback
-        if (navigator.vibrate) {
-            navigator.vibrate(50);
-        }
-
-        // Convert to blob and handle upload
-        canvas.toBlob((blob) => {
-            if (blob) {
-                console.log('Photo captured successfully', {
-                    size: blob.size,
-                    type: blob.type,
-                    docType: currentDocType
-                });
-
-                // TODO: Upload the blob to your server
-                // Example: uploadPhoto(blob, currentDocType);
-
-                // For now, just show success
-                showCaptureSuccess();
-            }
-        }, 'image/jpeg', 0.9);
-    }
-
-    function showCaptureSuccess() {
-        // Visual feedback - flash effect
+        // Visual Flash
         const flash = document.createElement('div');
-        flash.className = 'fixed inset-0 bg-white z-[100000] pointer-events-none';
-        flash.style.opacity = '0.8';
+        flash.className = 'fixed inset-0 bg-white z-[100000] pointer-events-none transition-opacity duration-300';
         document.body.appendChild(flash);
+        setTimeout(() => flash.style.opacity = '0', 50);
+        setTimeout(() => flash.remove(), 350);
 
-        setTimeout(() => {
-            flash.style.transition = 'opacity 0.3s';
-            flash.style.opacity = '0';
-            setTimeout(() => flash.remove(), 300);
-        }, 100);
+        // Store Image
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+        images[currentCaptureSide] = dataUrl;
 
-        // TODO: Navigate to next step or show preview
-        // For now, just close after a delay
+        // Haptic
+        if (navigator.vibrate) navigator.vibrate(50);
+
         setTimeout(() => {
             closeCamera();
-            // Navigate to next step
-            // window.location.href = '/verify/{{ session_token }}/step-2-selfie/';
-        }, 800);
+            updateSlotUI(currentCaptureSide);
+            checkSubmissionStatus();
+        }, 500);
     }
 
-    // Prevent accidental back navigation
-    window.addEventListener('popstate', function(event) {
-        if (!cameraModal.classList.contains('hidden')) {
-            event.preventDefault();
-            closeCamera();
-            history.pushState(null, '', window.location.href);
-        }
-    });
+    // --- UI HELPERS ---
+    function updateSlotUI(side) {
+        const btnEmpty = document.getElementById(`btn-${side}-empty`);
+        const uiFilled = document.getElementById(`ui-${side}-filled`);
+        const imgPreview = document.getElementById(`img-${side}-preview`);
+        const container = document.getElementById(`slot-${side}`);
 
-    // Handle page visibility changes (e.g., app going to background)
-    document.addEventListener('visibilitychange', function() {
-        if (document.hidden && !cameraModal.classList.contains('hidden')) {
-            closeCamera();
+        if (images[side]) {
+            // Show Filled State
+            btnEmpty.classList.add('hidden');
+            uiFilled.classList.remove('hidden');
+            uiFilled.classList.add('flex');
+            imgPreview.src = images[side];
+
+            // Style container
+            container.classList.remove('border-dashed', 'border-slate-200');
+            container.classList.add('border-solid', 'border-blue-200', 'bg-blue-50/20');
+        } else {
+            // Show Empty State
+            btnEmpty.classList.remove('hidden');
+            uiFilled.classList.add('hidden');
+            uiFilled.classList.remove('flex');
+            imgPreview.src = '';
+
+            // Style container
+            container.classList.add('border-dashed', 'border-slate-200');
+            container.classList.remove('border-solid', 'border-blue-200', 'bg-blue-50/20');
         }
-    });
+    }
+
+    function deleteImage(side) {
+        if (confirm('Are you sure you want to delete this scan?')) {
+            images[side] = null;
+            updateSlotUI(side);
+            checkSubmissionStatus();
+        }
+    }
+
+    function checkSubmissionStatus() {
+        let isValid = false;
+
+        if (selectedDocType === 'Passport') {
+            isValid = !!images.front;
+        } else {
+            // National ID requires both
+            isValid = !!images.front && !!images.back;
+        }
+
+        btnSubmit.disabled = !isValid;
+    }
+
+    function submitDocuments() {
+        btnSubmit.innerHTML = `<svg class="animate-spin h-5 w-5 text-white mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>`;
+
+        // Simulate API Upload delay
+        setTimeout(() => {
+            // In a real app, you would POST to server here
+            // window.location.href = '/verify/{{ session_token }}/step-2-selfie/';
+            console.log("Proceeding to Selfie...");
+
+            // For now, assuming you have the logic to change URL:
+            window.location.href = "step_2_selfie.html" // Update this to your real django URL
+        }, 1500);
+    }
 </script>
 {% endblock %}
+
