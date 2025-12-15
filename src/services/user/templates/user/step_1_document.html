@@ -1,0 +1,215 @@
+{% extends 'public_base.html' %}
+
+{% block content %}
+<div id="selection-view" class="bg-white/90 backdrop-blur-sm border border-white ring-1 ring-slate-900/5 rounded-2xl shadow-xl overflow-hidden transition-all duration-300">
+
+    <div class="px-8 pt-8 pb-4">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-400 mb-4">
+            <span class="text-blue-600">Step 1 of 3</span>
+            <span>Document Scan</span>
+        </div>
+        <div class="h-1 w-full bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full bg-blue-600 w-1/3 rounded-full"></div>
+        </div>
+    </div>
+
+    <div class="px-8 pb-8">
+        <h2 class="text-2xl font-bold text-slate-900 mb-2">Select Document Type</h2>
+        <p class="text-slate-500 text-sm mb-6">Choose the document you want to use for verification.</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+            <button onclick="startCameraFlow('Passport')" class="group relative flex flex-col items-center justify-center p-6 border border-slate-200 rounded-xl hover:border-blue-500 hover:ring-1 hover:ring-blue-500 hover:bg-blue-50/30 transition-all text-center">
+                <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                    </svg>
+                </div>
+                <span class="font-semibold text-slate-700 group-hover:text-blue-700">Passport</span>
+            </button>
+
+            <button onclick="startCameraFlow('National ID')" class="group relative flex flex-col items-center justify-center p-6 border border-slate-200 rounded-xl hover:border-blue-500 hover:ring-1 hover:ring-blue-500 hover:bg-blue-50/30 transition-all text-center">
+                <div class="w-12 h-12 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0c0 .884-.5 2-2 2h4c-1.5 0-2-1.116-2-2z" />
+                    </svg>
+                </div>
+                <span class="font-semibold text-slate-700 group-hover:text-blue-700">National ID</span>
+            </button>
+
+            <button onclick="startCameraFlow('Driver License')" class="group relative flex flex-col items-center justify-center p-6 border border-slate-200 rounded-xl hover:border-blue-500 hover:ring-1 hover:ring-blue-500 hover:bg-blue-50/30 transition-all text-center">
+                <div class="w-12 h-12 bg-green-100 text-green-600 rounded-full flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                </div>
+                <span class="font-semibold text-slate-700 group-hover:text-blue-700">Driver's License</span>
+            </button>
+
+            <button class="group relative flex flex-col items-center justify-center p-6 border border-slate-200 border-dashed rounded-xl hover:border-slate-400 hover:bg-slate-50 transition-all text-center">
+                <div class="w-12 h-12 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                   <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h.01M12 12h.01M19 12h.01M6 12a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0z" />
+                    </svg>
+                </div>
+                <span class="font-semibold text-slate-500">Other</span>
+            </button>
+
+        </div>
+    </div>
+</div>
+
+<div id="camera-modal" class="fixed inset-0 z-50 bg-slate-900 flex flex-col items-center justify-center hidden opacity-0 transition-opacity duration-300">
+
+    <div class="absolute top-0 w-full p-6 flex justify-between items-center z-10">
+        <button onclick="closeCamera()" class="flex items-center text-slate-400 hover:text-white transition-colors">
+            <svg class="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+            Back
+        </button>
+        <span class="px-3 py-1 bg-slate-800 rounded-full text-xs font-mono text-green-400 border border-slate-700 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+            Auto-capture on
+        </span>
+        <button onclick="closeCamera()" class="p-2 bg-slate-800 rounded-full text-slate-400 hover:text-white hover:bg-slate-700 transition-colors">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        </button>
+    </div>
+
+    <div class="relative w-full max-w-lg aspect-[4/3] bg-black rounded-lg overflow-hidden shadow-2xl ring-1 ring-slate-700">
+
+        <video id="webcam-video" autoplay playsinline class="absolute inset-0 w-full h-full object-cover transform scale-x-[-1]"></video> <div class="absolute inset-0 border-[40px] border-slate-900/80 pointer-events-none z-10">
+            <div class="w-full h-full border-2 border-white/30 rounded-lg relative">
+                <div class="absolute top-0 left-0 w-8 h-8 border-t-4 border-l-4 border-white rounded-tl-lg"></div>
+                <div class="absolute top-0 right-0 w-8 h-8 border-t-4 border-r-4 border-white rounded-tr-lg"></div>
+                <div class="absolute bottom-0 left-0 w-8 h-8 border-b-4 border-l-4 border-white rounded-bl-lg"></div>
+                <div class="absolute bottom-0 right-0 w-8 h-8 border-b-4 border-r-4 border-white rounded-br-lg"></div>
+
+                <div class="absolute top-0 left-0 w-full h-1 bg-blue-500 shadow-[0_0_15px_rgba(59,130,246,0.8)] animate-[scan_3s_ease-in-out_infinite]"></div>
+            </div>
+        </div>
+
+        <div class="absolute bottom-6 left-0 right-0 text-center z-20">
+             <div class="inline-block bg-slate-900/80 backdrop-blur px-4 py-2 rounded-lg border border-white/10">
+                <div class="flex items-center gap-3">
+                    <svg class="w-6 h-6 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0c0 .884-.5 2-2 2h4c-1.5 0-2-1.116-2-2z" />
+                    </svg>
+                    <span class="text-white font-medium text-sm" id="doc-type-label">Front of ID</span>
+                </div>
+             </div>
+        </div>
+    </div>
+
+    <div class="mt-8 flex flex-col items-center gap-4">
+        <p class="text-slate-400 text-sm flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Make sure all details are clear and readable
+        </p>
+
+        <button onclick="takePhoto()" class="group relative">
+            <div class="absolute inset-0 bg-white rounded-full opacity-20 group-hover:opacity-30 transition-opacity"></div>
+            <div class="relative w-20 h-20 rounded-full border-4 border-white flex items-center justify-center transition-transform group-active:scale-95">
+                <div class="w-16 h-16 bg-white rounded-full"></div>
+            </div>
+        </button>
+    </div>
+
+</div>
+
+<canvas id="capture-canvas" class="hidden"></canvas>
+
+<script>
+    const selectionView = document.getElementById('selection-view');
+    const cameraModal = document.getElementById('camera-modal');
+    const video = document.getElementById('webcam-video');
+    const canvas = document.getElementById('capture-canvas');
+    let stream = null;
+
+    // Custom animation for scanning bar
+    const style = document.createElement('style');
+    style.innerHTML = `
+        @keyframes scan {
+            0%, 100% { top: 5%; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            50% { top: 90%; }
+        }
+    `;
+    document.head.appendChild(style);
+
+    async function startCameraFlow(docType) {
+        // 1. Update Label
+        document.getElementById('doc-type-label').innerText = `Front of ${docType}`;
+
+        // 2. Request Camera Access
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } },
+                audio: false
+            });
+
+            video.srcObject = stream;
+
+            // 3. Switch UI
+            selectionView.classList.add('opacity-0', 'scale-95'); // Fade out selection
+            setTimeout(() => {
+                cameraModal.classList.remove('hidden');
+                // Small delay to allow display block to apply before opacity transition
+                requestAnimationFrame(() => {
+                    cameraModal.classList.remove('opacity-0');
+                });
+            }, 300);
+
+        } catch (err) {
+            alert("Error accessing camera: " + err.message);
+            // Handle permission denial gracefully here
+        }
+    }
+
+    function closeCamera() {
+        // Stop stream
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+        }
+
+        // UI Switch back
+        cameraModal.classList.add('opacity-0');
+        setTimeout(() => {
+            cameraModal.classList.add('hidden');
+            selectionView.classList.remove('opacity-0', 'scale-95');
+        }, 300);
+    }
+
+    function takePhoto() {
+        // 1. Draw video to canvas
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const ctx = canvas.getContext('2d');
+        // If we mirrored the video in CSS, we might need to mirror here too depending on backend needs
+        ctx.translate(canvas.width, 0);
+        ctx.scale(-1, 1);
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        // 2. Convert to Blob/DataURL
+        // const imageDate = canvas.toDataURL('image/jpeg');
+
+        // 3. Flash Effect
+        const flash = document.createElement('div');
+        flash.className = 'fixed inset-0 bg-white z-[60] opacity-100 transition-opacity duration-300 pointer-events-none';
+        document.body.appendChild(flash);
+        setTimeout(() => flash.classList.remove('opacity-100'), 50);
+        setTimeout(() => flash.classList.add('opacity-0'), 50);
+        setTimeout(() => flash.remove(), 350);
+
+        // 4. Proceed to Review (For now, just log)
+        console.log("Photo taken! Proceeding to next step...");
+        // In real app: Show preview image and "Confirm" button
+    }
+</script>
+{% endblock %}

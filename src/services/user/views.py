@@ -9,7 +9,7 @@ class UserDashboardView(View):
 
 
 class VerifySessionView(View):
-    template_name = "user/session_error.html"
+    template_name = "user/step_1_document.html"
 
     def get(self, request, token, *args, **kwargs):
         context = {"token": token}
