@@ -9,6 +9,11 @@ def user_avatar_path(instance, filename):
     return f"avatars/{uuid.uuid4()}/{uuid.uuid4()}.{ext}"
 
 
+def session_upload_path(instance, filename):
+    # Files will be stored as: uploads/clients/sess_<uuid>/face/filename.jpg
+    return f'uploads/clients/sess_{instance.session.id}/{instance.category}/{filename}'
+
+
 class User(AbstractUser):
     email = models.EmailField(unique=True, db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -54,6 +59,7 @@ class ClientApp(models.Model):
 
 
 class APIKey(models.Model):
+    # TODO IN JANUARY BEFORE PROD : [ hash keys in future & rotate when lost & revoke ]
     KEY_TYPES = (
         ('LIVE', 'Live'),
         ('TEST', 'Test'),
@@ -66,13 +72,13 @@ class APIKey(models.Model):
     )
 
     # The actual secret key
-    key = models.CharField(max_length=64, unique=True, editable=False)
+    key = models.CharField(max_length=64, unique=True)
 
     # Friendly name (e.g., "Mobile App Key", "Backend Server Key")
     label = models.CharField(max_length=100, default="Default Key")
 
     # Environment Control
-    type = models.CharField(max_length=10, choices=KEY_TYPES, default='TEST')
+    environment = models.CharField(max_length=10, choices=KEY_TYPES, default='TEST')
 
     # Usage / Rate Limiting logic
     usage_limit = models.IntegerField(
@@ -87,7 +93,7 @@ class APIKey(models.Model):
     def save(self, *args, **kwargs):
         # Auto-generate a secure key like 'sk_live_...' or 'sk_test_...'
         if not self.key:
-            prefix = "sk_live_" if self.type == 'LIVE' else "sk_test_"
+            prefix = "sk_live_" if self.environment == 'LIVE' else "sk_test_"
             self.key = f"{prefix}{secrets.token_urlsafe(32)}"
         super().save(*args, **kwargs)
 
@@ -98,7 +104,7 @@ class APIKey(models.Model):
         return self.usage_count < self.usage_limit
 
     def __str__(self):
-        return f"{self.label} ({self.type}) - {self.client.user.username}"
+        return f"{self.label} ({self.environment}) - {self.client.user.username}"
 
 
 class VerificationSession(models.Model):
@@ -142,11 +148,6 @@ class VerificationSession(models.Model):
 
     def __str__(self):
         return f"Session {self.id} ({'TEST' if self.is_test_mode else 'LIVE'})"
-
-
-def session_upload_path(instance, filename):
-    # Files will be stored as: uploads/clients/sess_<uuid>/face/filename.jpg
-    return f'uploads/clients/sess_{instance.session.id}/{instance.category}/{filename}'
 
 
 class SessionImage(models.Model):
