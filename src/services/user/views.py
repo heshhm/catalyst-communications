@@ -150,6 +150,21 @@ class VerifySessionView(View):
         ALLOWED_MIME_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp']
         
         try:
+
+            # Check existing images count for category limits
+            existing_count = SessionImage.objects.filter(
+                session=session,
+                category=category
+            ).count()
+
+            if category == 'ID_CARD' and existing_count >= 2:
+                logger.warning(f"ID card limit reached for session {session.id}")
+                return False
+
+            if category == 'FACE' and existing_count >= 1:
+                logger.warning(f"Face image already exists for session {session.id}")
+                return False
+
             # Validate base64 string format
             if not base64_string or ';base64,' not in base64_string:
                 logger.warning(f"Invalid base64 format for {filename_suffix}, session {session.id}")

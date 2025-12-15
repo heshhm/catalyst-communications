@@ -98,6 +98,8 @@ class InitiateVerificationView(APIView):
                 # Deduct quota safely using F() expression
                 api_key.usage_count = F('usage_count') + 1
                 api_key.save()
+                api_key.refresh_from_db()
+
 
         except Exception as e:
             return Response(

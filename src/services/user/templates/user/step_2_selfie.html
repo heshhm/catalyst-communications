@@ -599,12 +599,14 @@
                 clearAllSessionData();
                 window.location.reload();
             } else {
+                btnSubmit.innerHTML = 'Finish Verification';
                 btnSubmit.disabled = false;
                 resetSessionTimeout();
             }
         })
         .catch(error => {
             console.error('Error:', error);
+            btnSubmit.innerHTML = 'Finish Verification';
             btnSubmit.disabled = false;
             resetSessionTimeout();
         });

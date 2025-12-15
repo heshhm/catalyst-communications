@@ -629,6 +629,7 @@
                 window.location.reload();
             } else {
                 alert('Upload failed. Please try again.');
+                btnSubmit.innerHTML = 'Continue to Selfie';
                 btnSubmit.disabled = false;
                 resetSessionTimeout();
             }
@@ -636,9 +637,9 @@
         .catch(error => {
             console.error('Error:', error);
             alert('An error occurred.');
+            btnSubmit.innerHTML = 'Continue to Selfie';
             btnSubmit.disabled = false;
             resetSessionTimeout();
-            btnSubmit.disabled = false;
         });
     }
 

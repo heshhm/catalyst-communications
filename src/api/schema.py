@@ -5,9 +5,9 @@ from django.urls import path, re_path
 
 schema_view = get_schema_view(
     openapi.Info(
-        title="JOl Game API",
+        title="KYC Service API",
         default_version='v1',
-        description="API documentation for Jaaloo backend",
+        description="API documentation or KYC service",
         terms_of_service="https://www.example.com/terms/",
         contact=openapi.Contact(email="contact@example.com"),
         license=openapi.License(name="BSD License"),

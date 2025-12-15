@@ -25,13 +25,3 @@ def provision_client_account(sender, instance, created, **kwargs):
             environment='TEST',
             usage_limit=1000
         )
-
-@receiver(post_save, sender=User)
-def save_user_profile(sender, instance, **kwargs):
-    """
-    Ensures the profile is saved if the user is saved (redundancy check).
-    """
-    if hasattr(instance, 'profile'):
-        instance.profile.save()
-    if hasattr(instance, 'client_app'):
-        instance.client_app.save()
