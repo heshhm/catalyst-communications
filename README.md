@@ -2,6 +2,8 @@
 ```bash
 
 KYC - VERIFICATION (SYSTEM UNDER DEVELOPMENT @ hesham-04)
+> Notes: On an older version of all-auth to avoid issues/warnings caused by dj-resst-auth. (65.2)
+
 
 git clone https://github.com/hesham-04/kyc-verification
 cd NetSuiteErp
