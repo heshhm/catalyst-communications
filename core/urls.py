@@ -15,8 +15,9 @@ urlpatterns = [
     path('api/', include('src.api.urls')),
 
     path('accounts/', include('allauth.urls')),
+    path("", include('src.services.urls')),
 
-    path('', RedirectView.as_view(url='/download/', permanent=False)),
+    path('', RedirectView.as_view(url='/user/dashboard/', permanent=False)),
 ]
 
 urlpatterns += [
