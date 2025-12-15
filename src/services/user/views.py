@@ -39,22 +39,35 @@ class VerifySessionView(View):
 
         # A. Intro Not Seen -> Show Intro
         if not progress.get('intro_seen'):
-            return render(request, "user/session_intro.html", {"session_token": token, "current_step": "intro"})
+            return render(request, "user/session_intro.html", {
+                "session_token": token,
+                "current_step": "intro",
+                "is_test_mode": session.is_test_mode
+            })
 
         # B. ID Not Uploaded -> Show Step 1
         if not progress.get('id_complete'):
-            return render(request, "user/step_1_document.html", {"session_token": token, "current_step": "document"})
+            return render(request, "user/step_1_document.html", {
+                "session_token": token,
+                "current_step": "document",
+                "is_test_mode": session.is_test_mode
+            })
 
         # C. Face Not Uploaded -> Show Step 2
         if not progress.get('face_complete'):
-            return render(request, "user/step_2_selfie.html", {"session_token": token, "current_step": "selfie"})
+            return render(request, "user/step_2_selfie.html", {
+                "session_token": token,
+                "current_step": "selfie",
+                "is_test_mode": session.is_test_mode
+            })
 
         # D. Everything Done -> Show Success (Re-using Step 2 template but forcing success view)
         # We can pass a context variable to force the success state immediately
         return render(request, "user/step_2_selfie.html", {
             "session_token": token,
             "force_success": True,
-            "current_step": "complete"
+            "current_step": "complete",
+            "is_test_mode": session.is_test_mode
         })
 
     def post(self, request, token):
