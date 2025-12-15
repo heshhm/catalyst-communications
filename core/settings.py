@@ -88,6 +88,7 @@ INSTALLED_APPS = [
 
     # Local apps
     "src.services.user",
+    'src.services.dashboard'
 
 ]
 
