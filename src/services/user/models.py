@@ -149,6 +149,19 @@ class VerificationSession(models.Model):
     def __str__(self):
         return f"Session {self.id} ({'TEST' if self.is_test_mode else 'LIVE'})"
 
+    class Meta:
+        # Prevent race conditions: Only one active session per client-user pair
+        constraints = [
+            models.UniqueConstraint(
+                fields=['client', 'user_uuid'],
+                condition=models.Q(status__in=['INITIATED', 'CAPTURING', 'COMPLETED_PENDING_MANUAL_VERIFICATION']),
+                name='unique_active_session_per_user'
+            )
+        ]
+        indexes = [
+            models.Index(fields=['client', 'user_uuid', 'status']),
+        ]
+
 
 class SessionImage(models.Model):
     CATEGORY_CHOICES = (

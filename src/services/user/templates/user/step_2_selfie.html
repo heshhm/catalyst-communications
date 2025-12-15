@@ -219,14 +219,6 @@
 </style>
 
 <script>
-    // Check if Django passed the "force_success" flag
-    {% if force_success %}
-    document.addEventListener("DOMContentLoaded", function() {
-        viewIntro.classList.add('hidden');
-        viewReview.classList.add('hidden');
-        viewSuccess.classList.remove('hidden');
-    });
-    {% endif %}
     // --- Global State ---
     const cameraModal = document.getElementById('camera-modal');
     const imageViewerModal = document.getElementById('image-viewer-modal');
@@ -247,9 +239,40 @@
     // Get session token from URL
     const sessionToken = window.location.pathname.split('/')[3];
     
+    // Force success flag from Django (set once and never changes)
+    const FORCE_SUCCESS = {% if force_success %}true{% else %}false{% endif %};
+    
     // Helper to create namespaced session storage keys
     function getStorageKey(key) {
         return `kyc_${sessionToken}_${key}`;
+    }
+
+    // --- SessionStorage Cleanup ---
+    function clearAllSessionData() {
+        try {
+            const keysToRemove = [];
+            for (let i = 0; i < sessionStorage.length; i++) {
+                const key = sessionStorage.key(i);
+                if (key && key.startsWith(`kyc_${sessionToken}_`)) {
+                    keysToRemove.push(key);
+                }
+            }
+            keysToRemove.forEach(key => sessionStorage.removeItem(key));
+        } catch (e) {
+            console.warn('Could not clear session storage:', e);
+        }
+    }
+
+    // Auto-cleanup after session timeout (30 minutes)
+    const SESSION_TIMEOUT = 30 * 60 * 1000; // 30 minutes
+    let sessionTimeoutId = null;
+
+    function resetSessionTimeout() {
+        clearTimeout(sessionTimeoutId);
+        sessionTimeoutId = setTimeout(() => {
+            clearAllSessionData();
+            console.log('Session data cleared due to timeout');
+        }, SESSION_TIMEOUT);
     }
 
     // --- Portal modals to body ---
@@ -270,6 +293,13 @@
     // --- State Persistence ---
     function tryRestoreState() {
         try {
+            // If force_success is set from Django, show success and skip restoration
+            if (FORCE_SUCCESS) {
+                showSuccessUI();
+                clearAllSessionData();
+                return;
+            }
+
             const successFlag = sessionStorage.getItem(getStorageKey('temp_success'));
             const savedSelfie = sessionStorage.getItem(getStorageKey('temp_selfie'));
 
@@ -292,6 +322,7 @@
             if (selfieImage) {
                 sessionStorage.setItem(getStorageKey('temp_selfie'), selfieImage);
             }
+            resetSessionTimeout();
         } catch (e) {
             console.warn('Could not save state:', e);
         }
@@ -562,10 +593,18 @@
         })
         .then(response => response.json())
         .then(data => {
-            if (data.status === 'success') {
-                // Set success flag before reload
-                sessionStorage.setItem(getStorageKey('temp_success'), 'true');
+            if (datClear session data on successful completion
+                clearAllSessionData();
                 window.location.reload();
+            } else {
+                btnSubmit.disabled = false;
+                resetSessionTimeout();
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            btnSubmit.disabled = false;
+            resetSessionTimeout();   window.location.reload();
             }
         });
     }
@@ -642,15 +681,19 @@
                 } else if (!imageViewerModal.classList.contains('hidden')) {
                     closeImageViewer();
                 }
-            }
-        });
-    }
+        clearTimeout(sessionTimeoutId);
+    });
 
-    // --- Cleanup ---
-    window.addEventListener('pagehide', () => {
-        if (stream) {
-            stream.getTracks().forEach(track => track.stop());
+    window.addEventListener('popstate', function(event) {
+        if (!cameraModal.classList.contains('hidden')) {
+            event.preventDefault();
+            closeCamera();
+            history.pushState(null, '', window.location.href);
         }
+    });
+
+    // Initialize timeout on page load
+    resetSessionTimeout(   }
     });
 
     window.addEventListener('popstate', function(event) {

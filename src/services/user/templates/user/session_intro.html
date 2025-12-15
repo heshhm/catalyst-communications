@@ -71,6 +71,27 @@
             </svg>
         </button>
         <script>
+            const sessionToken = window.location.pathname.split('/')[3];
+
+            function getStorageKey(key) {
+                return `kyc_${sessionToken}_${key}`;
+            }
+
+            function clearAllSessionData() {
+                try {
+                    const keysToRemove = [];
+                    for (let i = 0; i < sessionStorage.length; i++) {
+                        const key = sessionStorage.key(i);
+                        if (key && key.startsWith(`kyc_${sessionToken}_`)) {
+                            keysToRemove.push(key);
+                        }
+                    }
+                    keysToRemove.forEach(key => sessionStorage.removeItem(key));
+                } catch (e) {
+                    console.warn('Could not clear session storage:', e);
+                }
+            }
+
             function startFlow() {
                 const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
                 const formData = new FormData();
@@ -83,7 +104,13 @@
                     },
                     body: formData
                 }).then(res => {
-                    if(res.ok) window.location.reload(); // Reload triggers the GET logic -> Step 1
+                    if(res.ok) {
+                        clearAllSessionData();
+                        window.location.reload(); // Reload triggers the GET logic -> Step 1
+                    }
+                }).catch(err => {
+                    console.error('Error:', err);
+                    alert('An error occurred. Please try again.');
                 });
             }
             </script>

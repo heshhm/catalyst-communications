@@ -222,6 +222,34 @@
         return `kyc_${sessionToken}_${key}`;
     }
 
+    // --- SessionStorage Cleanup ---
+    function clearAllSessionData() {
+        try {
+            const keysToRemove = [];
+            for (let i = 0; i < sessionStorage.length; i++) {
+                const key = sessionStorage.key(i);
+                if (key && key.startsWith(`kyc_${sessionToken}_`)) {
+                    keysToRemove.push(key);
+                }
+            }
+            keysToRemove.forEach(key => sessionStorage.removeItem(key));
+        } catch (e) {
+            console.warn('Could not clear session storage:', e);
+        }
+    }
+
+    // Auto-cleanup after session timeout (30 minutes)
+    const SESSION_TIMEOUT = 30 * 60 * 1000; // 30 minutes
+    let sessionTimeoutId = null;
+
+    function resetSessionTimeout() {
+        clearTimeout(sessionTimeoutId);
+        sessionTimeoutId = setTimeout(() => {
+            clearAllSessionData();
+            console.log('Session data cleared due to timeout');
+        }, SESSION_TIMEOUT);
+    }
+
     // --- Portal modals to body ---
     document.addEventListener("DOMContentLoaded", function() {
         if (cameraModal) document.body.appendChild(cameraModal);
@@ -272,6 +300,7 @@
             sessionStorage.setItem(getStorageKey('temp_doctype'), selectedDocType);
             if (images.front) sessionStorage.setItem(getStorageKey('temp_front'), images.front);
             if (images.back) sessionStorage.setItem(getStorageKey('temp_back'), images.back);
+            resetSessionTimeout();
         } catch (e) {
             console.warn('Could not save state:', e);
         }
@@ -591,20 +620,22 @@
         })
         .then(response => response.json())
         .then(data => {
-            if (data.status === 'success') {
-                // Clear any success flags so step 2 shows properly
-                sessionStorage.removeItem(getStorageKey('temp_success'));
+            if (data.statsession data on successful completion
+                clearAllSessionData();
                 // Reloading the page will force Django to check Progress
                 // Since id_complete is now True, Django will serve Step 2
                 window.location.reload();
             } else {
                 alert('Upload failed. Please try again.');
                 btnSubmit.disabled = false;
+                resetSessionTimeout();
             }
         })
         .catch(error => {
             console.error('Error:', error);
             alert('An error occurred.');
+            btnSubmit.disabled = false;
+            resetSessionTimeout());
             btnSubmit.disabled = false;
         });
     }
@@ -683,15 +714,19 @@
 
     // --- Cleanup ---
     window.addEventListener('pagehide', () => {
-        if (stream) {
-            stream.getTracks().forEach(track => track.stop());
-        }
+        clearTimeout(sessionTimeoutId);
     });
 
     window.addEventListener('popstate', function(event) {
         if (!cameraModal.classList.contains('hidden')) {
             event.preventDefault();
             closeCamera();
+            history.pushState(null, '', window.location.href);
+        }
+    });
+
+    // Initialize timeout on page load
+    resetSessionTimeout(       closeCamera();
             history.pushState(null, '', window.location.href);
         }
     });

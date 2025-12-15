@@ -50,41 +50,43 @@ class InitiateVerificationView(APIView):
         user_uuid = serializer.validated_data['user_uuid']
 
         # ---------------------------------------------------------
-        # 4. DUPLICATE
-        # Check if there is an existing session that is NOT terminal (Approved/Rejected)
+        # 4. ATOMIC SESSION RETRIEVAL/CREATION (Race Condition Fix)
+        # Use get_or_create() with transaction to prevent duplicates
+        # Only create if no active (non-terminal) session exists
         # ---------------------------------------------------------
-        existing_session = VerificationSession.objects.filter(
-            client=api_key.client,
-            user_uuid=user_uuid
-        ).exclude(
-            status__in=['APPROVED', 'REJECTED']
-        ).first()
-
-        if existing_session:
-            return Response({
-                "status": "warning",
-                "message": "A verification session for this user UUID already exists.",
-                "data": {
-                    "session_id": existing_session.id,
-                    "verification_url": f"{settings.BASE_URL}/session/{existing_session.id}/verify/",
-                    "mode": "TEST" if existing_session.is_test_mode else "LIVE"
-                }
-            }, status=status.HTTP_200_OK)
-
-        # ---------------------------------------------------------
-        # 5. NEW SESSION CREATION (If no active session exists)
-        # ---------------------------------------------------------
-
-        # Check Quota ONLY if we are creating a new session
-        if not api_key.has_remaining_quota:
-            return Response(
-                {"error": "Quota exceeded for this API Key"},
-                status=status.HTTP_402_PAYMENT_REQUIRED
-            )
-
         try:
             with transaction.atomic():
-                # Create the session
+                # Check for existing active session
+                existing_session = VerificationSession.objects.filter(
+                    client=api_key.client,
+                    user_uuid=user_uuid
+                ).exclude(
+                    status__in=['APPROVED', 'REJECTED']
+                ).first()
+
+                if existing_session:
+                    return Response({
+                        "status": "warning",
+                        "message": "A verification session for this user UUID already exists.",
+                        "data": {
+                            "session_id": existing_session.id,
+                            "verification_url": f"{settings.BASE_URL}/session/{existing_session.id}/verify/",
+                            "mode": "TEST" if existing_session.is_test_mode else "LIVE"
+                        }
+                    }, status=status.HTTP_200_OK)
+
+                # ---------------------------------------------------------
+                # 5. NEW SESSION CREATION (If no active session exists)
+                # ---------------------------------------------------------
+
+                # Check Quota ONLY if we are creating a new session
+                if not api_key.has_remaining_quota:
+                    return Response(
+                        {"error": "Quota exceeded for this API Key"},
+                        status=status.HTTP_402_PAYMENT_REQUIRED
+                    )
+
+                # Create the session within atomic block to prevent race conditions
                 session = VerificationSession.objects.create(
                     client=api_key.client,
                     api_key_used=api_key,
@@ -93,12 +95,11 @@ class InitiateVerificationView(APIView):
                     progress={"initiated": True}
                 )
 
-                # Deduct quota safely
+                # Deduct quota safely using F() expression
                 api_key.usage_count = F('usage_count') + 1
                 api_key.save()
 
         except Exception as e:
-            # Log the error here in a real app
             return Response(
                 {"error": "System error creating session"},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
