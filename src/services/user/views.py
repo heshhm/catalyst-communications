@@ -2,8 +2,6 @@ import base64
 from django.shortcuts import render
 from django.core.files.base import ContentFile
 from django.http import JsonResponse
-from django.utils.decorators import method_decorator
-from django.views.decorators.csrf import csrf_exempt
 from .models import VerificationSession, SessionImage
 from django.views import View
 class UserDashboardView(View):
@@ -14,7 +12,6 @@ class UserDashboardView(View):
 
 
 
-@method_decorator(csrf_exempt, name='dispatch')
 class VerifySessionView(View):
     def get_session(self, token):
         # We try to get the session. If not found or invalid, return None

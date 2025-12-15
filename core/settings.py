@@ -19,6 +19,7 @@ ALLOWED_HOSTS = env.list("ALLOWED_HOSTS")
 CSRF_TRUSTED_ORIGINS = [
     f"{PROTOCOL}://{host}" for host in ALLOWED_HOSTS
 ]
+CSRF_TRUSTED_ORIGINS += ['https://nonabstemiously-stocky-cynthia.ngrok-free.dev']
 
 ROOT_URLCONF = "core.urls"
 WSGI_APPLICATION = "core.wsgi.application"

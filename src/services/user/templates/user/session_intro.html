@@ -72,11 +72,15 @@
         </button>
         <script>
             function startFlow() {
+                const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
                 const formData = new FormData();
                 formData.append('step', 'start_flow');
 
                 fetch(window.location.href, {
                     method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrfToken
+                    },
                     body: formData
                 }).then(res => {
                     if(res.ok) window.location.reload(); // Reload triggers the GET logic -> Step 1

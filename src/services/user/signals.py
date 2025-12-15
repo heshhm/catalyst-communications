@@ -22,7 +22,7 @@ def provision_client_account(sender, instance, created, **kwargs):
         APIKey.objects.create(
             client=client_app,
             label="Default Test Key",
-            type='TEST',
+            environment='TEST',
             usage_limit=1000
         )
 
