@@ -561,21 +561,42 @@
     function submitDocuments() {
         if (btnSubmit.disabled) return;
 
-        btnSubmit.innerHTML = `<svg class="animate-spin h-5 w-5 text-white mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>`;
+        // Show Loading Spinner
+        btnSubmit.innerHTML = `<svg class="animate-spin h-6 w-6 text-white mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>`;
         btnSubmit.disabled = true;
 
-        // In production, upload images here
-        // uploadImages().then(() => { ... })
+        const formData = new FormData();
+        formData.append('step', 'document_upload');
+        formData.append('document_type', selectedDocType);
 
-        // For now, keep in sessionStorage and navigate
-        setTimeout(() => {
-            // Correct Django URL structure (assuming you have session_token available)
-            // window.location.href = `/verify/{{ session_token }}/step-2-selfie/`;
+        // Attach images from global state
+        if (images.front) formData.append('front_image', images.front);
+        if (images.back) formData.append('back_image', images.back);
 
-            // For testing, just navigate
-            window.location.href = "step-2-selfie.html";
-        }, 1500);
+        fetch(window.location.href, {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                // Clear any success flags so step 2 shows properly
+                sessionStorage.removeItem('kyc_temp_success');
+                // Reloading the page will force Django to check Progress
+                // Since id_complete is now True, Django will serve Step 2
+                window.location.reload();
+            } else {
+                alert('Upload failed. Please try again.');
+                btnSubmit.disabled = false;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred.');
+            btnSubmit.disabled = false;
+        });
     }
+
 
     // --- Helper Functions ---
     function showCameraLoading() {

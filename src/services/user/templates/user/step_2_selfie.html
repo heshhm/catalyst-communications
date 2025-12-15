@@ -132,15 +132,15 @@
             </div>
             <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-3">Verification Complete!</h2>
             <p class="text-slate-500 text-sm sm:text-base mb-8 max-w-md mx-auto leading-relaxed">
-                Thank you! We have received your data and are processing your identity verification. You'll receive a notification once approved.
+                Thank you! We have received your data and are processing your identity verification. You'll know when the process is complete.
             </p>
             <div class="space-y-3">
                 <a href="/" class="block w-full py-4 bg-gradient-to-r from-slate-900 to-slate-800 hover:from-slate-800 hover:to-slate-700 text-white font-bold rounded-xl transition-all shadow-lg active:scale-[0.98] touch-manipulation">
                     Return to Dashboard
                 </a>
-                <button onclick="downloadResults()" class="w-full py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl transition-colors touch-manipulation">
+                <!-- <button onclick="downloadResults()" class="w-full py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl transition-colors touch-manipulation">
                     Download Receipt
-                </button>
+                </button> -->
             </div>
         </div>
 
@@ -219,6 +219,14 @@
 </style>
 
 <script>
+    // Check if Django passed the "force_success" flag
+    {% if force_success %}
+    document.addEventListener("DOMContentLoaded", function() {
+        viewIntro.classList.add('hidden');
+        viewReview.classList.add('hidden');
+        viewSuccess.classList.remove('hidden');
+    });
+    {% endif %}
     // --- Global State ---
     const cameraModal = document.getElementById('camera-modal');
     const imageViewerModal = document.getElementById('image-viewer-modal');
@@ -251,9 +259,14 @@
     // --- State Persistence ---
     function tryRestoreState() {
         try {
+            const successFlag = sessionStorage.getItem('kyc_temp_success');
             const savedSelfie = sessionStorage.getItem('kyc_temp_selfie');
 
-            if (savedSelfie) {
+            if (successFlag === 'true') {
+                // Show success view after verification
+                showSuccessUI();
+                clearState();
+            } else if (savedSelfie) {
                 selfieImage = savedSelfie;
                 showReviewUI();
                 updateSlotUI();
@@ -411,6 +424,13 @@
     function showReviewUI() {
         viewIntro.classList.add('hidden');
         viewReview.classList.remove('hidden');
+        viewSuccess.classList.add('hidden');
+    }
+
+    function showSuccessUI() {
+        viewIntro.classList.add('hidden');
+        viewReview.classList.add('hidden');
+        viewSuccess.classList.remove('hidden');
     }
 
     function updateSlotUI() {
@@ -489,37 +509,30 @@
         document.body.style.overflow = '';
     }
 
-    // --- Submission ---
+
+
     function submitSelfie() {
         if (!selfieImage || btnSubmit.disabled) return;
 
-        // Show Loading State
         btnSubmit.disabled = true;
         btnSubmit.innerHTML = `<svg class="animate-spin h-6 w-6 text-white mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>`;
 
-        // In production, upload all images here
-        // uploadAllData().then(() => { ... })
+        const formData = new FormData();
+        formData.append('step', 'selfie_upload');
+        formData.append('selfie_image', selfieImage);
 
-        // Simulate network request
-        setTimeout(() => {
-            // Clear temporary state
-            clearState();
-
-            // Also clear document state from previous step
-            try {
-                sessionStorage.removeItem('kyc_temp_front');
-                sessionStorage.removeItem('kyc_temp_back');
-                sessionStorage.removeItem('kyc_temp_doctype');
-            } catch (e) {}
-
-            // Show Success View
-            viewReview.classList.add('hidden');
-            cardHeader.classList.add('hidden');
-            viewSuccess.classList.remove('hidden');
-
-            // Fire confetti or analytics
-            console.log("KYC Flow Completed Successfully");
-        }, 1500);
+        fetch(window.location.href, {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                // Set success flag before reload
+                sessionStorage.setItem('kyc_temp_success', 'true');
+                window.location.reload();
+            }
+        });
     }
 
     function downloadResults() {
