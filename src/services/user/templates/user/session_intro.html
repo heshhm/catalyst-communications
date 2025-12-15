@@ -63,36 +63,44 @@
     </div>
 
     <div class="p-3 sm:p-4 bg-slate-50/70 border-t border-slate-100">
-        <button onclick="startFlow()"
-            class="w-full flex items-center justify-center px-4 py-3.5 sm:py-4 bg-gradient-to-r from-slate-900 to-slate-800 hover:from-slate-800 hover:to-slate-700 active:from-slate-950 active:to-slate-900 text-white font-semibold text-sm sm:text-base rounded-xl transition-all shadow-xl shadow-slate-900/25 hover:shadow-2xl transform active:scale-[0.98]">
-            Start Verification
-            <svg class="w-4 h-4 ml-2 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <button id="btn-start" onclick="startFlow()"
+            class="w-full flex items-center justify-center px-4 py-3.5 sm:py-4 bg-gradient-to-r from-slate-900 to-slate-800 hover:from-slate-800 hover:to-slate-700 active:from-slate-950 active:to-slate-900 disabled:from-slate-400 disabled:to-slate-400 disabled:cursor-not-allowed text-white font-semibold text-sm sm:text-base rounded-xl transition-all shadow-xl shadow-slate-900/25 hover:shadow-2xl transform active:scale-[0.98]">
+            <span id="btn-text">Start Verification</span>
+            <svg id="btn-arrow" class="w-4 h-4 ml-2 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
             </svg>
+            <svg id="btn-spinner" class="hidden animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
         </button>
+        {% load static %}
+        <script src="{% static 'js/camera-utils.js' %}"></script>
         <script>
-            const sessionToken = window.location.pathname.split('/')[3];
+            const btnStart = document.getElementById('btn-start');
+            const btnText = document.getElementById('btn-text');
+            const btnArrow = document.getElementById('btn-arrow');
+            const btnSpinner = document.getElementById('btn-spinner');
 
-            function getStorageKey(key) {
-                return `kyc_${sessionToken}_${key}`;
+            function showLoading() {
+                btnStart.disabled = true;
+                btnText.textContent = 'Starting...';
+                btnArrow.classList.add('hidden');
+                btnSpinner.classList.remove('hidden');
             }
 
-            function clearAllSessionData() {
-                try {
-                    const keysToRemove = [];
-                    for (let i = 0; i < sessionStorage.length; i++) {
-                        const key = sessionStorage.key(i);
-                        if (key && key.startsWith(`kyc_${sessionToken}_`)) {
-                            keysToRemove.push(key);
-                        }
-                    }
-                    keysToRemove.forEach(key => sessionStorage.removeItem(key));
-                } catch (e) {
-                    console.warn('Could not clear session storage:', e);
-                }
+            function hideLoading() {
+                btnStart.disabled = false;
+                btnText.textContent = 'Start Verification';
+                btnArrow.classList.remove('hidden');
+                btnSpinner.classList.add('hidden');
             }
 
             function startFlow() {
+                if (btnStart.disabled) return;
+                
+                showLoading();
+                
                 const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
                 const formData = new FormData();
                 formData.append('step', 'start_flow');
@@ -107,9 +115,13 @@
                     if(res.ok) {
                         clearAllSessionData();
                         window.location.reload(); // Reload triggers the GET logic -> Step 1
+                    } else {
+                        hideLoading();
+                        alert('Failed to start verification. Please try again.');
                     }
                 }).catch(err => {
                     console.error('Error:', err);
+                    hideLoading();
                     alert('An error occurred. Please try again.');
                 });
             }

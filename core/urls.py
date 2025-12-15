@@ -6,10 +6,6 @@ from django.urls import path, include, re_path
 from django.views.static import serve
 from django.views.generic import RedirectView
 
-
-handler404 = handler404
-handler500 = handler500
-
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/', include('src.api.urls')),

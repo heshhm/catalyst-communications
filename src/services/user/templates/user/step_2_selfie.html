@@ -1,4 +1,5 @@
 {% extends 'public_base.html' %}
+{% load static %}
 
 {% block content %}
 
@@ -130,7 +131,7 @@
                     </svg>
                 </div>
             </div>
-            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-3">Verification Complete!</h2>
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-3">Verification Submitted!</h2>
             <p class="text-slate-500 text-sm sm:text-base mb-8 max-w-md mx-auto leading-relaxed">
                 Thank you! We have received your data and are processing your identity verification. You'll know when the process is complete.
             </p>
@@ -138,9 +139,6 @@
                 <a href="#" class="block w-full py-4 bg-gradient-to-r from-slate-900 to-slate-800 hover:from-slate-800 hover:to-slate-700 text-white font-bold rounded-xl transition-all shadow-lg active:scale-[0.98] touch-manipulation">
                     Return to Dashboard
                 </a>
-                <!-- <button onclick="downloadResults()" class="w-full py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl transition-colors touch-manipulation">
-                    Download Receipt
-                </button> -->
             </div>
         </div>
 
@@ -218,6 +216,7 @@
     }
 </style>
 
+<script src="{% static 'js/camera-utils.js' %}"></script>
 <script>
     // --- Global State ---
     const cameraModal = document.getElementById('camera-modal');
@@ -234,51 +233,13 @@
 
     let stream = null;
     let selfieImage = null;
-    let deleteTimeout = null;
-    
-    // Get session token from URL
-    const sessionToken = window.location.pathname.split('/')[3];
     
     // Force success flag from Django (set once and never changes)
     const FORCE_SUCCESS = {% if force_success %}true{% else %}false{% endif %};
-    
-    // Helper to create namespaced session storage keys
-    function getStorageKey(key) {
-        return `kyc_${sessionToken}_${key}`;
-    }
-
-    // --- SessionStorage Cleanup ---
-    function clearAllSessionData() {
-        try {
-            const keysToRemove = [];
-            for (let i = 0; i < sessionStorage.length; i++) {
-                const key = sessionStorage.key(i);
-                if (key && key.startsWith(`kyc_${sessionToken}_`)) {
-                    keysToRemove.push(key);
-                }
-            }
-            keysToRemove.forEach(key => sessionStorage.removeItem(key));
-        } catch (e) {
-            console.warn('Could not clear session storage:', e);
-        }
-    }
-
-    // Auto-cleanup after session timeout (30 minutes)
-    const SESSION_TIMEOUT = 30 * 60 * 1000; // 30 minutes
-    let sessionTimeoutId = null;
-
-    function resetSessionTimeout() {
-        clearTimeout(sessionTimeoutId);
-        sessionTimeoutId = setTimeout(() => {
-            clearAllSessionData();
-            console.log('Session data cleared due to timeout');
-        }, SESSION_TIMEOUT);
-    }
 
     // --- Portal modals to body ---
     document.addEventListener("DOMContentLoaded", function() {
-        if (cameraModal) document.body.appendChild(cameraModal);
-        if (imageViewerModal) document.body.appendChild(imageViewerModal);
+        portalModalsToBody(cameraModal, imageViewerModal);
 
         // Try to restore state from sessionStorage
         tryRestoreState();
@@ -287,7 +248,10 @@
         updateHeaderProgress();
 
         // Add keyboard navigation
-        setupKeyboardHandlers();
+        setupKeyboardHandlers(cameraModal, imageViewerModal, closeCamera, closeImageViewer);
+        
+        // Setup cleanup listeners (pass getter to get current stream value)
+        setupCleanupListeners(() => stream, cameraModal, closeCamera);
     });
 
     // --- State Persistence ---
@@ -319,8 +283,11 @@
 
     function saveState() {
         try {
+            // Explicitly handle both setting and removing selfie
             if (selfieImage) {
                 sessionStorage.setItem(getStorageKey('temp_selfie'), selfieImage);
+            } else {
+                sessionStorage.removeItem(getStorageKey('temp_selfie'));
             }
             // Track last activity for abandonment cleanup
             sessionStorage.setItem(getStorageKey('last_activity'), Date.now().toString());
@@ -370,9 +337,7 @@
             hideCameraLoading();
 
             // Lock body scroll
-            document.body.style.position = 'fixed';
-            document.body.style.width = '100%';
-            document.body.style.overflow = 'hidden';
+            lockBodyScroll();
 
             // Show modal
             cameraModal.classList.remove('hidden');
@@ -381,24 +346,13 @@
         } catch (err) {
             console.error('Camera error:', err);
             hideCameraLoading();
-            showCameraError(err);
+            showCameraError(err, startSelfieCamera);
         }
     }
 
     function closeCamera() {
-        if (stream) {
-            stream.getTracks().forEach(track => track.stop());
-            stream = null;
-        }
-
-        // Restore body scroll
-        document.body.style.position = '';
-        document.body.style.width = '';
-        document.body.style.overflow = '';
-
-        // Hide modal
-        cameraModal.classList.add('hidden');
-        cameraModal.classList.remove('flex');
+        closeCameraModal(stream, cameraModal);
+        stream = null;
     }
 
     function takePhoto() {
@@ -430,20 +384,8 @@
         ctx.scale(-1, 1);
         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-        // Show flash effect
-        const flash = document.createElement('div');
-        flash.className = 'fixed inset-0 bg-white z-[100000] pointer-events-none';
-        flash.style.opacity = '0.9';
-        document.body.appendChild(flash);
-
-        setTimeout(() => {
-            flash.style.transition = 'opacity 0.2s ease-out';
-            flash.style.opacity = '0';
-            setTimeout(() => flash.remove(), 200);
-        }, 80);
-
-        // Haptic feedback
-        if (navigator.vibrate) navigator.vibrate(50);
+        // Show flash effect with haptic feedback
+        showCameraFlash();
 
         // Convert to data URL (with compression)
         canvas.toBlob((blob) => {
@@ -523,40 +465,15 @@
         }
 
         // Reset delete button state
-        resetDeleteButton(deleteBtn);
+        resetDeleteButtonUI(deleteBtn);
     }
 
     function deleteImage() {
-        const deleteBtn = document.getElementById('delete-btn-selfie');
-
-        // Check if already in confirm state
-        if (deleteBtn.classList.contains('confirming')) {
-            // Actually delete
-            clearTimeout(deleteTimeout);
+        handleDeleteConfirmation('delete-btn-selfie', () => {
             selfieImage = null;
             updateSlotUI();
             saveState();
-            return;
-        }
-
-        // Enter confirm state
-        deleteBtn.classList.add('confirming');
-        deleteBtn.innerHTML = `<span class="text-xs font-semibold">Tap Again</span>`;
-        deleteBtn.classList.remove('hover:text-red-500', 'hover:bg-red-50');
-        deleteBtn.classList.add('bg-red-500', 'text-white');
-
-        // Reset after 3 seconds
-        deleteTimeout = setTimeout(() => {
-            resetDeleteButton(deleteBtn);
-        }, 3000);
-    }
-
-    function resetDeleteButton(btn) {
-        if (!btn) return;
-        clearTimeout(deleteTimeout);
-        btn.classList.remove('confirming', 'bg-red-500', 'text-white');
-        btn.classList.add('hover:text-red-500', 'hover:bg-red-50');
-        btn.innerHTML = `<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>`;
+        });
     }
 
     function viewImage() {
@@ -568,9 +485,7 @@
     }
 
     function closeImageViewer() {
-        imageViewerModal.classList.add('hidden');
-        imageViewerModal.classList.remove('flex');
-        document.body.style.overflow = '';
+        hideImageViewerModal(imageViewerModal);
     }
 
 
@@ -599,6 +514,7 @@
                 clearAllSessionData();
                 window.location.reload();
             } else {
+                alert(data.message || data.error || 'Upload failed. Please try again.');
                 btnSubmit.innerHTML = 'Finish Verification';
                 btnSubmit.disabled = false;
                 resetSessionTimeout();
@@ -606,119 +522,12 @@
         })
         .catch(error => {
             console.error('Error:', error);
+            alert('A network error occurred. Please check your connection and try again.');
             btnSubmit.innerHTML = 'Finish Verification';
             btnSubmit.disabled = false;
             resetSessionTimeout();
         });
     }
-
-    function downloadResults() {
-        // In production, generate and download a PDF receipt
-        alert('Receipt download would happen here in production');
-    }
-
-    // --- Helper Functions ---
-    function showCameraLoading() {
-        const loading = document.createElement('div');
-        loading.id = 'camera-loading';
-        loading.className = 'fixed inset-0 z-[99998] bg-black/80 flex items-center justify-center';
-        loading.innerHTML = `
-            <div class="text-white text-center">
-                <svg class="animate-spin h-10 w-10 mx-auto mb-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                </svg>
-                <p class="font-medium">Starting camera...</p>
-            </div>
-        `;
-        document.body.appendChild(loading);
-    }
-
-    function hideCameraLoading() {
-        const loading = document.getElementById('camera-loading');
-        if (loading) loading.remove();
-    }
-
-    function showCameraError(err) {
-        const errorMsg = err.name === 'NotAllowedError'
-            ? 'Camera access was denied. Please allow camera access in your browser settings.'
-            : 'Unable to access camera. Please ensure your device has a camera and try again.';
-
-        const errorDiv = document.createElement('div');
-        errorDiv.id = 'camera-error';
-        errorDiv.className = 'fixed inset-0 z-[99999] bg-black/90 flex items-center justify-center p-6';
-        errorDiv.innerHTML = `
-            <div class="bg-white rounded-2xl p-6 max-w-sm text-center">
-                <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <svg class="w-8 h-8 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                </div>
-                <h3 class="text-lg font-bold text-slate-900 mb-2">Camera Access Required</h3>
-                <p class="text-sm text-slate-600 mb-6">${errorMsg}</p>
-                <div class="space-y-2">
-                    <button onclick="retryCamera()" class="w-full py-3 bg-blue-600 text-white rounded-xl font-medium touch-manipulation">Try Again</button>
-                    <button onclick="closeErrorModal()" class="w-full py-3 text-slate-600 touch-manipulation">Cancel</button>
-                </div>
-            </div>
-        `;
-        document.body.appendChild(errorDiv);
-    }
-
-    function retryCamera() {
-        closeErrorModal();
-        startSelfieCamera();
-    }
-
-    function closeErrorModal() {
-        const errorDiv = document.getElementById('camera-error');
-        if (errorDiv) errorDiv.remove();
-    }
-
-    // --- Keyboard Navigation ---
-    function setupKeyboardHandlers() {
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                if (!cameraModal.classList.contains('hidden')) {
-                    closeCamera();
-                } else if (!imageViewerModal.classList.contains('hidden')) {
-                    closeImageViewer();
-                }
-            }
-        });
-    }
-
-    // --- Cleanup ---
-    window.addEventListener('pagehide', () => {
-        if (stream) {
-            stream.getTracks().forEach(track => track.stop());
-        }
-        clearTimeout(sessionTimeoutId);
-    });
-
-    // Cleanup on tab/browser close if user has been inactive
-    window.addEventListener('beforeunload', () => {
-        try {
-            const lastActivity = sessionStorage.getItem(getStorageKey('last_activity'));
-            if (lastActivity) {
-                const elapsed = Date.now() - parseInt(lastActivity);
-                // If inactive for more than 5 minutes, clear session data
-                if (elapsed > 5 * 60 * 1000) {
-                    clearAllSessionData();
-                }
-            }
-        } catch (e) {
-            console.warn('Error in beforeunload cleanup:', e);
-        }
-    });
-
-    window.addEventListener('popstate', function(event) {
-        if (!cameraModal.classList.contains('hidden')) {
-            event.preventDefault();
-            closeCamera();
-            history.pushState(null, '', window.location.href);
-        }
-    });
 
     // Initialize timeout on page load
     resetSessionTimeout();

@@ -4,7 +4,6 @@ from allauth.socialaccount.providers.oauth2.client import OAuth2Client
 from dj_rest_auth.registration.views import SocialLoginView, SocialConnectView
 from dj_rest_auth.serializers import LoginSerializer
 from dj_rest_auth.views import LoginView
-from django.contrib.auth import authenticate
 from rest_framework import permissions, status
 from rest_framework.authtoken.models import Token
 from rest_framework.response import Response
@@ -58,17 +57,24 @@ class CustomLoginView(LoginView):
         return response
 
 
-class DeactivateUserAPIView(APIView):
-    """ Deactivate user account """
-    permission_classes = [permissions.IsAuthenticated]
+class PasswordValidationMixin:
+    """Mixin providing password validation for sensitive account operations."""
     serializer_class = PasswordSerializer
 
     def _validate_password(self, request):
-        """ Validate the user's password """
+        """
+        Validate the user's password.
+        Returns the user if password is valid, None otherwise.
+        """
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
         password = serializer.validated_data['password']
         return request.user if request.user.check_password(password) else None
+
+
+class DeactivateUserAPIView(PasswordValidationMixin, APIView):
+    """ Deactivate user account """
+    permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request, *args, **kwargs):
         user = self._validate_password(request)
@@ -88,18 +94,9 @@ class DeactivateUserAPIView(APIView):
         )
 
 
-class DeleteUserAPIView(APIView):
+class DeleteUserAPIView(PasswordValidationMixin, APIView):
     """ Delete user account """
     permission_classes = [permissions.IsAuthenticated]
-    serializer_class = PasswordSerializer
-
-    def _validate_password(self, request):
-        """ Validate the user's password """
-        serializer = self.serializer_class(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        password = serializer.validated_data['password']
-        user = authenticate(email=request.user.email, password=password)
-        return user
 
     def post(self, request, *args, **kwargs):
         user = self._validate_password(request)
