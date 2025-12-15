@@ -1,6 +1,6 @@
 from django.urls import path
-
-app_name = 'user'
+from .views import InitiateVerificationView
 
 urlpatterns = [
+    path('initiate-verification/', InitiateVerificationView.as_view(), name='initiate-verification'),
 ]
