@@ -322,6 +322,8 @@
             if (selfieImage) {
                 sessionStorage.setItem(getStorageKey('temp_selfie'), selfieImage);
             }
+            // Track last activity for abandonment cleanup
+            sessionStorage.setItem(getStorageKey('last_activity'), Date.now().toString());
             resetSessionTimeout();
         } catch (e) {
             console.warn('Could not save state:', e);
@@ -593,7 +595,7 @@
         })
         .then(response => response.json())
         .then(data => {
-            if (datClear session data on successful completion
+            if (data.status === 'success') {
                 clearAllSessionData();
                 window.location.reload();
             } else {
@@ -604,8 +606,7 @@
         .catch(error => {
             console.error('Error:', error);
             btnSubmit.disabled = false;
-            resetSessionTimeout();   window.location.reload();
-            }
+            resetSessionTimeout();
         });
     }
 
@@ -681,7 +682,32 @@
                 } else if (!imageViewerModal.classList.contains('hidden')) {
                     closeImageViewer();
                 }
+            }
+        });
+    }
+
+    // --- Cleanup ---
+    window.addEventListener('pagehide', () => {
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+        }
         clearTimeout(sessionTimeoutId);
+    });
+
+    // Cleanup on tab/browser close if user has been inactive
+    window.addEventListener('beforeunload', () => {
+        try {
+            const lastActivity = sessionStorage.getItem(getStorageKey('last_activity'));
+            if (lastActivity) {
+                const elapsed = Date.now() - parseInt(lastActivity);
+                // If inactive for more than 5 minutes, clear session data
+                if (elapsed > 5 * 60 * 1000) {
+                    clearAllSessionData();
+                }
+            }
+        } catch (e) {
+            console.warn('Error in beforeunload cleanup:', e);
+        }
     });
 
     window.addEventListener('popstate', function(event) {
@@ -693,15 +719,6 @@
     });
 
     // Initialize timeout on page load
-    resetSessionTimeout(   }
-    });
-
-    window.addEventListener('popstate', function(event) {
-        if (!cameraModal.classList.contains('hidden')) {
-            event.preventDefault();
-            closeCamera();
-            history.pushState(null, '', window.location.href);
-        }
-    });
+    resetSessionTimeout();
 </script>
 {% endblock %}

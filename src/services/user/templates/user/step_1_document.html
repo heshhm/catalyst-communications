@@ -300,6 +300,8 @@
             sessionStorage.setItem(getStorageKey('temp_doctype'), selectedDocType);
             if (images.front) sessionStorage.setItem(getStorageKey('temp_front'), images.front);
             if (images.back) sessionStorage.setItem(getStorageKey('temp_back'), images.back);
+            // Track last activity for abandonment cleanup
+            sessionStorage.setItem(getStorageKey('last_activity'), Date.now().toString());
             resetSessionTimeout();
         } catch (e) {
             console.warn('Could not save state:', e);
@@ -620,7 +622,7 @@
         })
         .then(response => response.json())
         .then(data => {
-            if (data.statsession data on successful completion
+            if (data.status === 'success') {
                 clearAllSessionData();
                 // Reloading the page will force Django to check Progress
                 // Since id_complete is now True, Django will serve Step 2
@@ -635,7 +637,7 @@
             console.error('Error:', error);
             alert('An error occurred.');
             btnSubmit.disabled = false;
-            resetSessionTimeout());
+            resetSessionTimeout();
             btnSubmit.disabled = false;
         });
     }
@@ -714,7 +716,26 @@
 
     // --- Cleanup ---
     window.addEventListener('pagehide', () => {
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+        }
         clearTimeout(sessionTimeoutId);
+    });
+
+    // Cleanup on tab/browser close if user has been inactive
+    window.addEventListener('beforeunload', () => {
+        try {
+            const lastActivity = sessionStorage.getItem(getStorageKey('last_activity'));
+            if (lastActivity) {
+                const elapsed = Date.now() - parseInt(lastActivity);
+                // If inactive for more than 5 minutes, clear session data
+                if (elapsed > 5 * 60 * 1000) {
+                    clearAllSessionData();
+                }
+            }
+        } catch (e) {
+            console.warn('Error in beforeunload cleanup:', e);
+        }
     });
 
     window.addEventListener('popstate', function(event) {
@@ -726,9 +747,6 @@
     });
 
     // Initialize timeout on page load
-    resetSessionTimeout(       closeCamera();
-            history.pushState(null, '', window.location.href);
-        }
-    });
+    resetSessionTimeout();
 </script>
 {% endblock %}

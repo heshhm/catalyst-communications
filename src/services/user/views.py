@@ -1,4 +1,5 @@
 import base64
+import logging
 
 from django.db import transaction
 from django.shortcuts import render
@@ -6,6 +7,10 @@ from django.core.files.base import ContentFile
 from django.http import JsonResponse
 from .models import VerificationSession, SessionImage
 from django.views import View
+
+logger = logging.getLogger(__name__)
+
+
 class UserDashboardView(View):
     template_name = "user/dashboard.html"
 
@@ -78,14 +83,14 @@ class VerifySessionView(View):
 
             try:
                 with transaction.atomic():
-                    # Save images first
+                    # Save images first - raise exceptions to trigger rollback
                     if front_data:
                         if not self.save_base64_image(session, front_data, 'ID_CARD', 'front'):
-                            return JsonResponse({"error": "Failed to save front image"}, status=400)
+                            raise ValueError("Failed to save front image")
                     
                     if back_data:
                         if not self.save_base64_image(session, back_data, 'ID_CARD', 'back'):
-                            return JsonResponse({"error": "Failed to save back image"}, status=400)
+                            raise ValueError("Failed to save back image")
 
                     # 2. Only update Progress AFTER images are successfully saved
                     session.progress['id_complete'] = True
@@ -93,8 +98,11 @@ class VerifySessionView(View):
                     session.status = 'CAPTURING'
                     session.save()
 
+            except ValueError as e:
+                logger.warning(f"Validation error in document upload for session {token}: {e}")
+                return JsonResponse({"error": str(e)}, status=400)
             except Exception as e:
-                print(f"Error processing document upload: {e}")
+                logger.error(f"Error processing document upload for session {token}: {e}", exc_info=True)
                 return JsonResponse({"error": "Error processing upload"}, status=500)
 
             return JsonResponse({"status": "success"})
@@ -105,12 +113,12 @@ class VerifySessionView(View):
 
             try:
                 with transaction.atomic():
-                    # Save image first
-                    if selfie_data:
-                        if not self.save_base64_image(session, selfie_data, 'FACE', 'selfie'):
-                            return JsonResponse({"error": "Failed to save selfie image"}, status=400)
-                    else:
-                        return JsonResponse({"error": "No selfie image provided"}, status=400)
+                    # Save image first - raise exceptions to trigger rollback
+                    if not selfie_data:
+                        raise ValueError("No selfie image provided")
+                    
+                    if not self.save_base64_image(session, selfie_data, 'FACE', 'selfie'):
+                        raise ValueError("Failed to save selfie image")
 
                     # 2. Only update Progress & Finalize AFTER image is successfully saved
                     session.progress['face_complete'] = True
@@ -119,8 +127,11 @@ class VerifySessionView(View):
 
                     # TRIGGER YOUR WEBHOOK/SIGNAL HERE LATER
 
+            except ValueError as e:
+                logger.warning(f"Validation error in selfie upload for session {token}: {e}")
+                return JsonResponse({"error": str(e)}, status=400)
             except Exception as e:
-                print(f"Error processing selfie upload: {e}")
+                logger.error(f"Error processing selfie upload for session {token}: {e}", exc_info=True)
                 return JsonResponse({"error": "Error processing upload"}, status=500)
 
             return JsonResponse({"status": "success"})
@@ -134,33 +145,57 @@ class VerifySessionView(View):
         Returns:
             True if image was saved successfully, False otherwise
         """
+        # Configuration
+        MAX_SIZE_MB = 10
+        ALLOWED_MIME_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp']
+        
         try:
             # Validate base64 string format
             if not base64_string or ';base64,' not in base64_string:
-                print(f"Invalid base64 format for {filename_suffix}")
+                logger.warning(f"Invalid base64 format for {filename_suffix}, session {session.id}")
                 return False
 
-            format, imgstr = base64_string.split(';base64,')
+            format_part, imgstr = base64_string.split(';base64,')
             
-            # Validate format
-            if not format or not imgstr:
-                print(f"Invalid base64 data for {filename_suffix}")
+            # Validate format parts exist
+            if not format_part or not imgstr:
+                logger.warning(f"Invalid base64 data for {filename_suffix}, session {session.id}")
                 return False
             
-            ext = format.split('/')[-1]
+            # Validate MIME type (format is like "data:image/jpeg")
+            mime_type = format_part.split(':')[1] if ':' in format_part else None
+            if mime_type not in ALLOWED_MIME_TYPES:
+                logger.warning(f"Invalid MIME type '{mime_type}' for {filename_suffix}, session {session.id}. Allowed: {ALLOWED_MIME_TYPES}")
+                return False
+            
+            # Get file extension from MIME type
+            ext = mime_type.split('/')[-1]
+            if ext == 'jpeg':
+                ext = 'jpg'
+            
             if not ext:
-                print(f"Invalid file extension for {filename_suffix}")
+                logger.warning(f"Invalid file extension for {filename_suffix}, session {session.id}")
                 return False
             
-            file_name = f"{session.id}_{filename_suffix}.{ext}"
-            
-            # Decode base64 and create ContentFile
+            # Decode base64
             try:
                 decoded_data = base64.b64decode(imgstr)
             except Exception as e:
-                print(f"Error decoding base64 for {filename_suffix}: {e}")
+                logger.error(f"Error decoding base64 for {filename_suffix}, session {session.id}: {e}", exc_info=True)
                 return False
             
+            # Check file size
+            size_mb = len(decoded_data) / (1024 * 1024)
+            if size_mb > MAX_SIZE_MB:
+                logger.warning(f"File too large ({size_mb:.2f}MB > {MAX_SIZE_MB}MB) for {filename_suffix}, session {session.id}")
+                return False
+            
+            # Validate image magic bytes (basic content validation)
+            if not self._is_valid_image_header(decoded_data):
+                logger.warning(f"Invalid image content (magic bytes check failed) for {filename_suffix}, session {session.id}")
+                return False
+            
+            file_name = f"{session.id}_{filename_suffix}.{ext}"
             data = ContentFile(decoded_data, name=file_name)
 
             # Create and save SessionImage
@@ -170,9 +205,31 @@ class VerifySessionView(View):
                 image=data
             )
             
-            print(f"Successfully saved {filename_suffix} image: {session_image.id}")
+            logger.info(f"Successfully saved {filename_suffix} image: {session_image.id} ({size_mb:.2f}MB) for session {session.id}")
             return True
             
         except Exception as e:
-            print(f"Error saving image ({filename_suffix}): {e}")
+            logger.error(f"Error saving image ({filename_suffix}) for session {session.id}: {e}", exc_info=True)
             return False
+
+    def _is_valid_image_header(self, data):
+        """
+        Validate image by checking magic bytes (file signature).
+        Prevents uploading non-image files disguised as images.
+        """
+        if len(data) < 8:
+            return False
+        
+        # JPEG: starts with FF D8 FF
+        if data[:3] == b'\xff\xd8\xff':
+            return True
+        
+        # PNG: starts with 89 50 4E 47 0D 0A 1A 0A
+        if data[:8] == b'\x89PNG\r\n\x1a\n':
+            return True
+        
+        # WebP: starts with RIFF....WEBP
+        if data[:4] == b'RIFF' and data[8:12] == b'WEBP':
+            return True
+        
+        return False
