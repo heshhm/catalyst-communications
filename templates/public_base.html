@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Identity Verification</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+
+        /* 1. The "Stripe" Dot Pattern */
+        .bg-dot-pattern {
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col relative overflow-x-hidden">
+
+    <div class="absolute inset-0 bg-dot-pattern opacity-40 pointer-events-none z-0"></div>
+
+    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-blue-100/50 rounded-full blur-3xl opacity-60 pointer-events-none z-0"></div>
+
+    <header class="sticky top-0 z-20 w-full bg-white/80 backdrop-blur-md border-b border-slate-200/60 h-16 flex items-center justify-center sm:justify-between px-6 sm:px-10">
+        <div class="flex items-center">
+             <h1 class="font-mono text-slate-800 font-bold text-lg tracking-tight">
+                KYC-<span class="text-blue-600">V</span>ERIFICATION
+            </h1>
+        </div>
+        <div class="hidden sm:flex items-center gap-2 text-slate-500 text-xs font-medium uppercase tracking-wider bg-slate-100/50 px-2 py-1 rounded-md border border-slate-200">
+            <svg class="w-3 h-3 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+            </svg>
+            <span>Encrypted Session</span>
+        </div>
+    </header>
+
+    <main class="relative z-10 flex-grow flex flex-col items-center justify-center p-4 sm:p-6">
+        <div class="w-full max-w-[480px]"> {% block content %}
+            {% endblock %}
+        </div>
+    </main>
+
+    <footer class="relative z-10 w-full py-6 text-center text-slate-400 text-xs">
+        <div class="flex justify-center gap-4 mb-2 font-medium">
+            <a href="#" class="hover:text-slate-600 transition-colors">Privacy</a>
+            <span class="text-slate-300">&bull;</span>
+            <a href="#" class="hover:text-slate-600 transition-colors">Terms</a>
+        </div>
+        <p class="opacity-70">&copy; 2025 KYC-Verification Inc.</p>
+    </footer>
+
+</body>
+</html>

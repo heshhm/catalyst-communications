@@ -50,7 +50,7 @@ class InitiateVerificationView(APIView):
         user_uuid = serializer.validated_data['user_uuid']
 
         # ---------------------------------------------------------
-        # 4. DUPLICATE CHECK
+        # 4. DUPLICATE
         # Check if there is an existing session that is NOT terminal (Approved/Rejected)
         # ---------------------------------------------------------
         existing_session = VerificationSession.objects.filter(
