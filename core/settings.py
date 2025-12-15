@@ -14,8 +14,7 @@ DOMAIN = env("DOMAIN")
 PROTOCOL = env("PROTOCOL", default="http")
 BASE_URL = f"{PROTOCOL}://{DOMAIN}"
 
-# ALLOWED_HOSTS = env.list("ALLOWED_HOSTS")
-ALLOWED_HOSTS =['*']
+ALLOWED_HOSTS = env.list("ALLOWED_HOSTS")
 
 CSRF_TRUSTED_ORIGINS = [
     f"{PROTOCOL}://{host}" for host in ALLOWED_HOSTS

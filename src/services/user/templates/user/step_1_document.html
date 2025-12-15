@@ -213,6 +213,14 @@
     let currentCaptureSide = '';
     let images = { front: null, back: null };
     let deleteTimeouts = { front: null, back: null };
+    
+    // Get session token from URL
+    const sessionToken = window.location.pathname.split('/')[3];
+    
+    // Helper to create namespaced session storage keys
+    function getStorageKey(key) {
+        return `kyc_${sessionToken}_${key}`;
+    }
 
     // --- Portal modals to body ---
     document.addEventListener("DOMContentLoaded", function() {
@@ -229,9 +237,9 @@
     // --- State Persistence ---
     function tryRestoreState() {
         try {
-            const savedFront = sessionStorage.getItem('kyc_temp_front');
-            const savedBack = sessionStorage.getItem('kyc_temp_back');
-            const savedDocType = sessionStorage.getItem('kyc_temp_doctype');
+            const savedFront = sessionStorage.getItem(getStorageKey('temp_front'));
+            const savedBack = sessionStorage.getItem(getStorageKey('temp_back'));
+            const savedDocType = sessionStorage.getItem(getStorageKey('temp_doctype'));
 
             if (savedDocType) {
                 selectedDocType = savedDocType;
@@ -261,9 +269,9 @@
 
     function saveState() {
         try {
-            sessionStorage.setItem('kyc_temp_doctype', selectedDocType);
-            if (images.front) sessionStorage.setItem('kyc_temp_front', images.front);
-            if (images.back) sessionStorage.setItem('kyc_temp_back', images.back);
+            sessionStorage.setItem(getStorageKey('temp_doctype'), selectedDocType);
+            if (images.front) sessionStorage.setItem(getStorageKey('temp_front'), images.front);
+            if (images.back) sessionStorage.setItem(getStorageKey('temp_back'), images.back);
         } catch (e) {
             console.warn('Could not save state:', e);
         }
@@ -271,9 +279,9 @@
 
     function clearState() {
         try {
-            sessionStorage.removeItem('kyc_temp_front');
-            sessionStorage.removeItem('kyc_temp_back');
-            sessionStorage.removeItem('kyc_temp_doctype');
+            sessionStorage.removeItem(getStorageKey('temp_front'));
+            sessionStorage.removeItem(getStorageKey('temp_back'));
+            sessionStorage.removeItem(getStorageKey('temp_doctype'));
         } catch (e) {
             console.warn('Could not clear state:', e);
         }
@@ -581,7 +589,7 @@
         .then(data => {
             if (data.status === 'success') {
                 // Clear any success flags so step 2 shows properly
-                sessionStorage.removeItem('kyc_temp_success');
+                sessionStorage.removeItem(getStorageKey('temp_success'));
                 // Reloading the page will force Django to check Progress
                 // Since id_complete is now True, Django will serve Step 2
                 window.location.reload();

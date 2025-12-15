@@ -7,13 +7,13 @@
     <div id="card-header" class="px-6 sm:px-8 pt-6 sm:pt-8 pb-3 bg-gradient-to-br from-blue-50/50 via-white to-purple-50/30 border-b border-slate-100">
         <div class="flex items-center justify-between text-xs font-bold text-slate-500 mb-4">
             <div class="flex items-center gap-2">
-                <div class="w-6 h-6 rounded-full bg-green-600 text-white flex items-center justify-center text-xs font-bold">3</div>
-                <span class="text-green-600">Selfie Verification</span>
+                <div id="header-step-icon" class="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">3</div>
+                <span id="header-step-text" class="text-blue-600">Selfie Verification</span>
             </div>
             <span class="text-slate-400">Step 3 of 3</span>
         </div>
         <div class="h-2 w-full bg-slate-100 rounded-full overflow-hidden shadow-inner">
-            <div class="h-full bg-gradient-to-r from-green-500 to-green-600 w-full rounded-full transition-all duration-500 shadow-sm"></div>
+            <div id="header-progress-bar" class="h-full bg-gradient-to-r from-blue-500 to-blue-600 w-2/3 rounded-full transition-all duration-500 shadow-sm"></div>
         </div>
     </div>
 
@@ -135,7 +135,7 @@
                 Thank you! We have received your data and are processing your identity verification. You'll know when the process is complete.
             </p>
             <div class="space-y-3">
-                <a href="/" class="block w-full py-4 bg-gradient-to-r from-slate-900 to-slate-800 hover:from-slate-800 hover:to-slate-700 text-white font-bold rounded-xl transition-all shadow-lg active:scale-[0.98] touch-manipulation">
+                <a href="#" class="block w-full py-4 bg-gradient-to-r from-slate-900 to-slate-800 hover:from-slate-800 hover:to-slate-700 text-white font-bold rounded-xl transition-all shadow-lg active:scale-[0.98] touch-manipulation">
                     Return to Dashboard
                 </a>
                 <!-- <button onclick="downloadResults()" class="w-full py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl transition-colors touch-manipulation">
@@ -243,6 +243,14 @@
     let stream = null;
     let selfieImage = null;
     let deleteTimeout = null;
+    
+    // Get session token from URL
+    const sessionToken = window.location.pathname.split('/')[3];
+    
+    // Helper to create namespaced session storage keys
+    function getStorageKey(key) {
+        return `kyc_${sessionToken}_${key}`;
+    }
 
     // --- Portal modals to body ---
     document.addEventListener("DOMContentLoaded", function() {
@@ -252,6 +260,9 @@
         // Try to restore state from sessionStorage
         tryRestoreState();
 
+        // Update header progress
+        updateHeaderProgress();
+
         // Add keyboard navigation
         setupKeyboardHandlers();
     });
@@ -259,8 +270,8 @@
     // --- State Persistence ---
     function tryRestoreState() {
         try {
-            const successFlag = sessionStorage.getItem('kyc_temp_success');
-            const savedSelfie = sessionStorage.getItem('kyc_temp_selfie');
+            const successFlag = sessionStorage.getItem(getStorageKey('temp_success'));
+            const savedSelfie = sessionStorage.getItem(getStorageKey('temp_selfie'));
 
             if (successFlag === 'true') {
                 // Show success view after verification
@@ -279,7 +290,7 @@
     function saveState() {
         try {
             if (selfieImage) {
-                sessionStorage.setItem('kyc_temp_selfie', selfieImage);
+                sessionStorage.setItem(getStorageKey('temp_selfie'), selfieImage);
             }
         } catch (e) {
             console.warn('Could not save state:', e);
@@ -288,7 +299,7 @@
 
     function clearState() {
         try {
-            sessionStorage.removeItem('kyc_temp_selfie');
+            sessionStorage.removeItem(getStorageKey('temp_selfie'));
         } catch (e) {
             console.warn('Could not clear state:', e);
         }
@@ -421,16 +432,36 @@
     }
 
     // --- UI Management ---
+    function updateHeaderProgress() {
+        const headerIcon = document.getElementById('header-step-icon');
+        const headerText = document.getElementById('header-step-text');
+        const progressBar = document.getElementById('header-progress-bar');
+
+        if (viewSuccess.classList.contains('hidden')) {
+            // In review/intro state - 2/3 progress
+            headerIcon.className = 'w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold';
+            headerText.className = 'text-blue-600';
+            progressBar.className = 'h-full bg-gradient-to-r from-blue-500 to-blue-600 w-2/3 rounded-full transition-all duration-500 shadow-sm';
+        } else {
+            // Success state - full progress, green
+            headerIcon.className = 'w-6 h-6 rounded-full bg-green-600 text-white flex items-center justify-center text-xs font-bold';
+            headerText.className = 'text-green-600';
+            progressBar.className = 'h-full bg-gradient-to-r from-green-500 to-green-600 w-full rounded-full transition-all duration-500 shadow-sm';
+        }
+    }
+
     function showReviewUI() {
         viewIntro.classList.add('hidden');
         viewReview.classList.remove('hidden');
         viewSuccess.classList.add('hidden');
+        updateHeaderProgress();
     }
 
     function showSuccessUI() {
         viewIntro.classList.add('hidden');
         viewReview.classList.add('hidden');
         viewSuccess.classList.remove('hidden');
+        updateHeaderProgress();
     }
 
     function updateSlotUI() {
@@ -529,7 +560,7 @@
         .then(data => {
             if (data.status === 'success') {
                 // Set success flag before reload
-                sessionStorage.setItem('kyc_temp_success', 'true');
+                sessionStorage.setItem(getStorageKey('temp_success'), 'true');
                 window.location.reload();
             }
         });
