@@ -9,8 +9,8 @@ class UserDashboardView(View):
 
 
 class VerifySessionView(View):
-    template_name = "user/step_1_document.html"
-    # template_name = "user/step_2_selfie.html"
+    # template_name = "user/step_1_document.html"
+    template_name = "user/step_2_selfie.html"
     # template_name = "user/session_intro.html"
     # template_name = "user/session_error.html"
 
