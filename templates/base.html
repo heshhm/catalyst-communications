@@ -29,7 +29,25 @@
 
             {% include 'partials/navbar.html' %}
 
-            <main class="w-full grow p-6">
+            <!-- Django Messages -->
+            {% if messages %}
+            <div class="px-4 sm:px-6 pt-4 space-y-2">
+                {% for message in messages %}
+                <div class="flex items-center gap-3 p-4 rounded-lg border {% if message.tags == 'error' %}bg-red-50 dark:bg-red-900/30 border-red-200 dark:border-red-800 text-red-800 dark:text-red-200{% elif message.tags == 'success' %}bg-green-50 dark:bg-green-900/30 border-green-200 dark:border-green-800 text-green-800 dark:text-green-200{% elif message.tags == 'warning' %}bg-amber-50 dark:bg-amber-900/30 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200{% else %}bg-blue-50 dark:bg-blue-900/30 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200{% endif %}">
+                    {% if message.tags == 'error' %}
+                    <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                    {% elif message.tags == 'success' %}
+                    <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                    {% else %}
+                    <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                    {% endif %}
+                    <span class="text-sm font-medium">{{ message }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <main class="w-full grow p-4 sm:p-6 overflow-x-hidden">
                 {% block content %}
                  <div class="border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-lg h-96 flex items-center justify-center text-slate-400">
                     Dashboard Content Area

@@ -2,15 +2,60 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.views import View
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib import messages
+from django.contrib.auth import authenticate, login, logout
 from django.http import JsonResponse
 from django.utils import timezone
 from django.db import transaction
 from django.views.decorators.http import require_POST
 from django.utils.decorators import method_decorator
 from django.db.models import Count, Q
+from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 
 from src.services.user.models import VerificationSession, SessionImage, ClientApp
-from src.services.dashboard.models import VerificationReview, ImageVerification
+from src.services.dashboard.models import VerificationReview
+
+
+class LoginView(View):
+    """Simple login view for dashboard access."""
+    template_name = "auth/login.html"
+
+    def get(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            return redirect('user_dashboard')
+        return render(request, self.template_name)
+
+    def post(self, request, *args, **kwargs):
+        username = request.POST.get('username', '').strip()
+        password = request.POST.get('password', '')
+        remember = request.POST.get('remember', False)
+
+        if not username or not password:
+            messages.error(request, 'Please enter both username and password.')
+            return render(request, self.template_name)
+
+        user = authenticate(request, username=username, password=password)
+
+        if user is not None:
+            login(request, user)
+            if not remember:
+                request.session.set_expiry(0)
+            next_url = request.GET.get('next', 'user_dashboard')
+            return redirect(next_url)
+        else:
+            messages.error(request, 'Invalid username or password.')
+            return render(request, self.template_name, {'username': username})
+
+
+class LogoutView(View):
+    """Simple logout view."""
+
+    def get(self, request, *args, **kwargs):
+        logout(request)
+        messages.success(request, 'You have been logged out successfully.')
+        return redirect('login')
+
+    def post(self, request, *args, **kwargs):
+        return self.get(request, *args, **kwargs)
 
 
 class UserDashboardView(LoginRequiredMixin, View):
@@ -87,17 +132,20 @@ class VerificationQueueView(LoginRequiredMixin, View):
 
         # Create reviews for pending sessions that don't have one
         for session in sessions.filter(status='COMPLETED_PENDING_MANUAL_VERIFICATION'):
-            review, created = VerificationReview.objects.get_or_create(session=session)
-            if created:
-                # Create image verification entries for each image
-                for image in session.images.all():
-                    ImageVerification.objects.get_or_create(
-                        review=review,
-                        image=image
-                    )
+            VerificationReview.objects.get_or_create(session=session)
+
+        # Pagination
+        paginator = Paginator(sessions, 20)
+        page = request.GET.get('page')
+        try:
+            sessions_page = paginator.page(page)
+        except PageNotAnInteger:
+            sessions_page = paginator.page(1)
+        except EmptyPage:
+            sessions_page = paginator.page(paginator.num_pages)
 
         context = {
-            'sessions': sessions,
+            'sessions': sessions_page,
             'status_filter': status_filter,
             'search_query': search_query,
         }
@@ -132,25 +180,28 @@ class SessionDetailView(LoginRequiredMixin, View):
             review.started_at = timezone.now()
             review.save()
 
-            # Create image verification entries if needed
-            for image in session.images.all():
-                ImageVerification.objects.get_or_create(
-                    review=review,
-                    image=image
-                )
-
         # Group images by category
-        face_images = []
-        id_card_images = []
-
-        for img_verification in review.image_verifications.select_related('image').all():
-            if img_verification.image.category == 'FACE':
-                face_images.append(img_verification)
-            else:
-                id_card_images.append(img_verification)
+        face_images = list(session.images.filter(category='FACE').order_by('created_at'))
+        id_card_images = list(session.images.filter(category='ID_CARD').order_by('created_at'))
 
         # Get rejection reasons for dropdown
-        rejection_reasons = ImageVerification.REJECTION_REASONS
+        rejection_reasons = VerificationReview.REJECTION_REASONS
+
+        # Get raw ID card images for OCR section (front and back)
+        id_card_front = session.images.filter(category='ID_CARD').order_by('created_at').first()
+        id_card_back = session.images.filter(category='ID_CARD').order_by('created_at').last()
+        
+        # Check if both cards are the same (only one image uploaded)
+        if id_card_front and id_card_back and id_card_front.id == id_card_back.id:
+            id_card_back = None
+
+        # Check if session is complete (all required steps done)
+        progress = session.progress or {}
+        session_complete = all([
+            progress.get('intro_seen'),
+            progress.get('id_complete'),
+            progress.get('face_complete')
+        ])
 
         context = {
             'session': session,
@@ -158,50 +209,11 @@ class SessionDetailView(LoginRequiredMixin, View):
             'face_images': face_images,
             'id_card_images': id_card_images,
             'rejection_reasons': rejection_reasons,
+            'id_card_front': id_card_front,
+            'id_card_back': id_card_back,
+            'session_complete': session_complete,
         }
         return render(request, self.template_name, context)
-
-
-class VerifyImageView(LoginRequiredMixin, View):
-    """API endpoint to verify/reject individual images."""
-    login_url = '/auth/login/'
-
-    def post(self, request, verification_id, *args, **kwargs):
-        try:
-            client_app = request.user.client_app
-        except ClientApp.DoesNotExist:
-            return JsonResponse({'success': False, 'error': 'No client app'}, status=403)
-
-        image_verification = get_object_or_404(
-            ImageVerification,
-            id=verification_id,
-            review__session__client=client_app
-        )
-
-        action = request.POST.get('action')
-        rejection_reason = request.POST.get('rejection_reason', '')
-        rejection_notes = request.POST.get('rejection_notes', '')
-
-        if action == 'approve':
-            image_verification.status = 'APPROVED'
-            image_verification.rejection_reason = None
-            image_verification.rejection_notes = None
-        elif action == 'reject':
-            image_verification.status = 'REJECTED'
-            image_verification.rejection_reason = rejection_reason
-            image_verification.rejection_notes = rejection_notes
-        else:
-            return JsonResponse({'success': False, 'error': 'Invalid action'}, status=400)
-
-        image_verification.verified_by = request.user
-        image_verification.verified_at = timezone.now()
-        image_verification.save()
-
-        return JsonResponse({
-            'success': True,
-            'status': image_verification.status,
-            'image_id': image_verification.id
-        })
 
 
 class CompleteReviewView(LoginRequiredMixin, View):
@@ -222,48 +234,44 @@ class CompleteReviewView(LoginRequiredMixin, View):
 
         review = get_object_or_404(VerificationReview, session=session)
 
-        action = request.POST.get('action')
-        notes = request.POST.get('notes', '')
+        action = request.POST.get('decision')  # 'approve' or 'reject'
+        notes = request.POST.get('admin_notes', '')
+        rejection_code = request.POST.get('rejection_code', '')
 
-        # Check if all images have been reviewed
-        pending_images = review.image_verifications.filter(status='PENDING').count()
+        # Check if session is complete (all required steps done)
+        progress = session.progress or {}
+        if not (progress.get('intro_seen') and progress.get('id_complete') and progress.get('face_complete')):
+            messages.error(request, 'Session incomplete. User has not finished all verification steps.')
+            return redirect('session_detail', session_id=session_id)
 
-        if pending_images > 0 and action == 'approve':
-            return JsonResponse({
-                'success': False,
-                'error': f'{pending_images} image(s) still pending verification'
-            }, status=400)
+        # Validate action before transaction
+        if action not in ['approve', 'reject']:
+            messages.error(request, 'Invalid action. Please select Approve or Reject.')
+            return redirect('session_detail', session_id=session_id)
 
-        # Check if any images were rejected
-        rejected_images = review.image_verifications.filter(status='REJECTED').count()
+        # Validate rejection_code is provided when rejecting
+        if action == 'reject' and not rejection_code:
+            messages.error(request, 'Please select a rejection reason.')
+            return redirect('session_detail', session_id=session_id)
 
         with transaction.atomic():
             review.notes = notes
+            review.rejection_code = rejection_code if action == 'reject' else ''
             review.completed_at = timezone.now()
             review.status = 'COMPLETED'
             review.save()
 
             if action == 'approve':
-                if rejected_images > 0:
-                    return JsonResponse({
-                        'success': False,
-                        'error': f'{rejected_images} image(s) were rejected. Cannot approve session.'
-                    }, status=400)
                 session.status = 'APPROVED'
             elif action == 'reject':
                 session.status = 'REJECTED'
-            else:
-                return JsonResponse({'success': False, 'error': 'Invalid action'}, status=400)
 
             session.save()
 
         # TODO: Trigger webhook to notify client's backend
 
         messages.success(request, f'Session {action}d successfully!')
-        return JsonResponse({
-            'success': True,
-            'redirect_url': '/dashboard/queue/'
-        })
+        return redirect('session_detail', session_id=session_id)
 
 
 class ApplicantsListView(LoginRequiredMixin, View):
@@ -278,16 +286,116 @@ class ApplicantsListView(LoginRequiredMixin, View):
             messages.error(request, "You don't have a client application set up.")
             return redirect('login')
 
+        # Search parameter
+        search_query = request.GET.get('search', '')
+
         # Get all sessions
         sessions = VerificationSession.objects.filter(
             client=client_app
+        )
+
+        # Apply search filter
+        if search_query:
+            sessions = sessions.filter(user_uuid__icontains=search_query)
+
+        sessions = sessions.annotate(
+            face_count=Count('images', filter=Q(images__category='FACE')),
+            id_card_count=Count('images', filter=Q(images__category='ID_CARD'))
+        ).order_by('-created_at')
+
+        # Pagination
+        paginator = Paginator(sessions, 20)
+        page = request.GET.get('page')
+        try:
+            sessions_page = paginator.page(page)
+        except PageNotAnInteger:
+            sessions_page = paginator.page(1)
+        except EmptyPage:
+            sessions_page = paginator.page(paginator.num_pages)
+
+        context = {
+            'sessions': sessions_page,
+            'search_query': search_query,
+        }
+        return render(request, self.template_name, context)
+
+
+class IncompleteSessionsView(LoginRequiredMixin, View):
+    """List sessions that are incomplete (INITIATED or CAPTURING)."""
+    template_name = "dashboard/incomplete_sessions.html"
+    login_url = '/auth/login/'
+
+    def get(self, request, *args, **kwargs):
+        try:
+            client_app = request.user.client_app
+        except ClientApp.DoesNotExist:
+            messages.error(request, "You don't have a client application set up.")
+            return redirect('login')
+
+        # Get incomplete sessions (INITIATED or CAPTURING)
+        sessions = VerificationSession.objects.filter(
+            client=client_app,
+            status__in=['INITIATED', 'CAPTURING']
         ).annotate(
             face_count=Count('images', filter=Q(images__category='FACE')),
             id_card_count=Count('images', filter=Q(images__category='ID_CARD'))
         ).order_by('-created_at')
 
+        # Pagination
+        paginator = Paginator(sessions, 20)
+        page = request.GET.get('page')
+        try:
+            sessions_page = paginator.page(page)
+        except PageNotAnInteger:
+            sessions_page = paginator.page(1)
+        except EmptyPage:
+            sessions_page = paginator.page(paginator.num_pages)
+
         context = {
-            'sessions': sessions,
+            'sessions': sessions_page,
         }
         return render(request, self.template_name, context)
 
+
+class PerformOCRView(LoginRequiredMixin, View):
+    """Trigger OCR processing for ID card images in a session."""
+    login_url = '/auth/login/'
+
+    def post(self, request, session_id, *args, **kwargs):
+        try:
+            client_app = request.user.client_app
+        except ClientApp.DoesNotExist:
+            return JsonResponse({'success': False, 'error': 'No client app'}, status=403)
+
+        session = get_object_or_404(
+            VerificationSession,
+            id=session_id,
+            client=client_app
+        )
+
+        # Get ID card images
+        id_card_images = session.images.filter(category='ID_CARD')
+
+        if not id_card_images.exists():
+            return JsonResponse({
+                'success': False,
+                'error': 'No ID card images found for this session.'
+            }, status=400)
+
+        # Perform OCR on each ID card image
+        for image in id_card_images:
+            if not image.ocr_performed:
+                self._perform_ocr(image)
+
+        return JsonResponse({
+            'success': True,
+            'message': 'OCR processing completed successfully.'
+        })
+
+    def _perform_ocr(self, image):
+        """
+        Perform OCR on a single image.
+        This method will be implemented later with actual OCR logic.
+        """
+        # TODO: Implement actual OCR processing
+        pass

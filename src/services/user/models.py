@@ -177,6 +177,11 @@ class SessionImage(models.Model):
 
     image = models.ImageField(upload_to=session_upload_path)
     category = models.CharField(max_length=20, choices=CATEGORY_CHOICES)
+    
+    # OCR fields for ID card images
+    ocr_performed = models.BooleanField(default=False)
+    ocr_data = models.JSONField(default=dict, blank=True)
+    
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):

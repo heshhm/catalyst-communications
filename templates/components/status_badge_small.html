@@ -1,0 +1,21 @@
+{% if status == 'PENDING' %}
+    <span class="relative flex h-3 w-3" title="Pending Review">
+      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-yellow-400 opacity-75"></span>
+      <span class="relative inline-flex rounded-full h-3 w-3 bg-yellow-500 ring-2 ring-white shadow-sm"></span>
+    </span>
+
+{% elif status == 'APPROVED' %}
+    <span class="inline-flex items-center justify-center w-6 h-6 bg-green-500 text-white rounded-full shadow-sm ring-2 ring-white" title="Approved">
+        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+    </span>
+
+{% elif status == 'REJECTED' %}
+    <span class="inline-flex items-center justify-center w-6 h-6 bg-red-500 text-white rounded-full shadow-sm ring-2 ring-white" title="Rejected">
+        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+    </span>
+
+{% endif %}

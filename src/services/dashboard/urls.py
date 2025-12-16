@@ -3,26 +3,36 @@ from src.services.dashboard.views import (
     UserDashboardView,
     VerificationQueueView,
     SessionDetailView,
-    VerifyImageView,
     CompleteReviewView,
     ApplicantsListView,
+    IncompleteSessionsView,
+    PerformOCRView,
+    LoginView,
+    LogoutView,
 )
 
 urlpatterns = [
+    # Auth
+    path("auth/login/", LoginView.as_view(), name="login"),
+    path("auth/logout/", LogoutView.as_view(), name="logout"),
+    
     # Dashboard home
     path("dashboard/", UserDashboardView.as_view(), name="user_dashboard"),
     
     # Verification queue
     path("dashboard/queue/", VerificationQueueView.as_view(), name="verification_queue"),
     
+    # Incomplete sessions queue
+    path("dashboard/incomplete/", IncompleteSessionsView.as_view(), name="incomplete_sessions"),
+    
     # Session detail/review
     path("dashboard/session/<uuid:session_id>/", SessionDetailView.as_view(), name="session_detail"),
     
-    # Image verification API
-    path("dashboard/verify-image/<int:verification_id>/", VerifyImageView.as_view(), name="verify_image"),
-    
     # Complete review API
     path("dashboard/complete-review/<uuid:session_id>/", CompleteReviewView.as_view(), name="complete_review"),
+    
+    # OCR processing API
+    path("dashboard/perform-ocr/<uuid:session_id>/", PerformOCRView.as_view(), name="perform_ocr"),
     
     # Applicants list
     path("dashboard/applicants/", ApplicantsListView.as_view(), name="applicants_list"),

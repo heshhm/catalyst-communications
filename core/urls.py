@@ -13,7 +13,7 @@ urlpatterns = [
     path('accounts/', include('allauth.urls')),
     path("", include('src.services.urls')),
 
-    path('', RedirectView.as_view(url='/user/dashboard/', permanent=False)),
+    path('', RedirectView.as_view(url='/verif-landing/', permanent=False)),
 ]
 
 urlpatterns += [

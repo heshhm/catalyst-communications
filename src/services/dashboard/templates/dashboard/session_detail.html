@@ -1,467 +1,419 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="space-y-6">
-    <!-- Back Button & Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div class="flex items-center gap-4">
-            <a href="{% url 'verification_queue' %}" class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                </svg>
-            </a>
-            <div>
-                <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Session Review</h1>
-                <p class="text-slate-500 dark:text-slate-400 text-sm mt-0.5 font-mono">{{ session.id }}</p>
-            </div>
-        </div>
-
-        <!-- Session Status Badge -->
-        <div class="flex items-center gap-3">
-            {% if session.is_test_mode %}
-                <span class="inline-flex items-center px-3 py-1 rounded-lg text-sm font-medium bg-orange-100 text-orange-700 dark:bg-orange-900/50 dark:text-orange-300 border border-orange-200 dark:border-orange-800">
-                    TEST MODE
-                </span>
-            {% endif %}
-            {% if session.status == 'COMPLETED_PENDING_MANUAL_VERIFICATION' %}
-                <span class="inline-flex items-center px-3 py-1 rounded-lg text-sm font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900/50 dark:text-yellow-300 border border-yellow-200 dark:border-yellow-800">
-                    <span class="w-2 h-2 bg-yellow-500 rounded-full mr-2 animate-pulse"></span>
-                    Pending Review
-                </span>
-            {% elif session.status == 'APPROVED' %}
-                <span class="inline-flex items-center px-3 py-1 rounded-lg text-sm font-medium bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300 border border-green-200 dark:border-green-800">
-                    <svg class="w-4 h-4 mr-1.5" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
-                    </svg>
-                    Approved
-                </span>
-            {% elif session.status == 'REJECTED' %}
-                <span class="inline-flex items-center px-3 py-1 rounded-lg text-sm font-medium bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300 border border-red-200 dark:border-red-800">
-                    <svg class="w-4 h-4 mr-1.5" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
-                    </svg>
-                    Rejected
-                </span>
-            {% endif %}
-        </div>
-    </div>
-
-    <!-- Session Info Card -->
-    <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div>
-                <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">User ID</p>
-                <p class="text-sm font-semibold text-slate-900 dark:text-white break-all">{{ session.user_uuid }}</p>
-            </div>
-            <div>
-                <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Created At</p>
-                <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ session.created_at|date:"M d, Y H:i" }}</p>
-            </div>
-            <div>
-                <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Reviewer</p>
-                <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ review.reviewer.email|default:"Not assigned" }}</p>
-            </div>
-            <div>
-                <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Review Status</p>
-                <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ review.get_status_display }}</p>
-            </div>
-        </div>
-    </div>
-
-    <!-- Face Images Section -->
-    <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700">
-        <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-700">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                    <svg class="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                </div>
-                <div>
-                    <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Face Captures</h2>
-                    <p class="text-sm text-slate-500 dark:text-slate-400">Verify the face images match the ID document</p>
-                </div>
-            </div>
-        </div>
-        <div class="p-5">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {% for img_verification in face_images %}
-                <div class="relative group bg-slate-100 dark:bg-slate-700 rounded-xl overflow-hidden" id="image-card-{{ img_verification.id }}">
-                    <!-- Image -->
-                    <div class="aspect-square">
-                        <img src="{{ img_verification.image.image.url }}" alt="Face capture" class="w-full h-full object-cover">
-                    </div>
-                    
-                    <!-- Status Overlay -->
-                    <div class="absolute top-3 right-3">
-                        {% if img_verification.status == 'PENDING' %}
-                            <span class="inline-flex items-center px-2 py-1 rounded-lg text-xs font-medium bg-yellow-500 text-white shadow-lg status-badge-{{ img_verification.id }}">
-                                Pending
-                            </span>
-                        {% elif img_verification.status == 'APPROVED' %}
-                            <span class="inline-flex items-center px-2 py-1 rounded-lg text-xs font-medium bg-green-500 text-white shadow-lg status-badge-{{ img_verification.id }}">
-                                <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
-                                </svg>
-                                Approved
-                            </span>
-                        {% elif img_verification.status == 'REJECTED' %}
-                            <span class="inline-flex items-center px-2 py-1 rounded-lg text-xs font-medium bg-red-500 text-white shadow-lg status-badge-{{ img_verification.id }}">
-                                <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                </svg>
-                                Rejected
-                            </span>
+<form method="POST" action="{% url 'complete_review' session.id %}" class="w-full max-w-[1600px] mx-auto pb-20">
+    {% csrf_token %}
+    
+    <div class="mb-8 border-b border-slate-200 dark:border-slate-700 pb-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            
+            <div class="flex items-center gap-4 min-w-0">
+                <div class="min-w-0">
+                    <h1 class="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-3 truncate">
+                        UUID: {{ session.user_uuid|slice:":8" }}
+                        {% if session.is_test_mode %}
+                        <span class="flex-shrink-0 px-2 py-0.5 rounded text-[10px] font-bold bg-orange-100 dark:bg-orange-900/50 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-800 uppercase tracking-wide">Test Data</span>
                         {% endif %}
-                    </div>
+                    </h1>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 font-mono mt-1 truncate">Session ID: {{ session.id }} &bull; {{ session.created_at|date:"Y-m-d H:i" }}</p>
+                </div>
+            </div>
 
-                    <!-- Actions (show only for pending sessions) -->
-                    {% if session.status == 'COMPLETED_PENDING_MANUAL_VERIFICATION' %}
-                    <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
-                        <div class="flex gap-2">
-                            <button onclick="approveImage({{ img_verification.id }})" 
-                                    class="flex-1 px-3 py-2 bg-green-500 hover:bg-green-600 text-white text-sm font-medium rounded-lg transition-colors flex items-center justify-center">
-                                <svg class="w-4 h-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                                </svg>
-                                Approve
-                            </button>
-                            <button onclick="openRejectModal({{ img_verification.id }})" 
-                                    class="flex-1 px-3 py-2 bg-red-500 hover:bg-red-600 text-white text-sm font-medium rounded-lg transition-colors flex items-center justify-center">
-                                <svg class="w-4 h-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                                </svg>
-                                Reject
-                            </button>
+            <div class="flex-shrink-0">
+                {% if session.status == 'COMPLETED_PENDING_MANUAL_VERIFICATION' %}
+                    <div class="flex items-center gap-2 px-3 py-1.5 bg-yellow-50 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 border border-yellow-200 dark:border-yellow-800 rounded-full">
+                        <span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-yellow-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-yellow-500"></span></span>
+                        <span class="text-xs font-bold uppercase tracking-wide">Review Pending</span>
+                    </div>
+                {% elif session.status == 'APPROVED' %}
+                    <div class="flex items-center gap-2 px-3 py-1.5 bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-800 rounded-full">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+                        <span class="text-xs font-bold uppercase tracking-wide">Approved</span>
+                    </div>
+                {% elif session.status == 'REJECTED' %}
+                    <div class="flex items-center gap-2 px-3 py-1.5 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800 rounded-full">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                        <span class="text-xs font-bold uppercase tracking-wide">Rejected</span>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-8">
+
+        <div class="xl:col-span-8 space-y-8">
+            
+            <section>
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                        Forensic Extraction
+                    </h3>
+                    <button type="button" onclick="performOCR()" id="ocr-btn" class="inline-flex items-center gap-2 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-medium transition-colors shadow-sm">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" /></svg>
+                        Perform OCR
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    
+                    <!-- Front of Card -->
+                    <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+                        <div class="bg-slate-50 dark:bg-slate-700/50 px-4 py-2 border-b border-slate-200 dark:border-slate-600 flex justify-between items-center">
+                            <span class="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase">Front of Card</span>
+                            {% if id_card_front and id_card_front.ocr_performed %}
+                            <span class="text-[10px] bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300 px-2 py-0.5 rounded border border-green-200 dark:border-green-800">OCR Complete</span>
+                            {% endif %}
+                        </div>
+                        <div class="p-4">
+                            {% if id_card_front and id_card_front.ocr_performed and id_card_front.ocr_data %}
+                                <div class="space-y-3">
+                                    {% for key, value in id_card_front.ocr_data.items %}
+                                    <div class="grid grid-cols-3 gap-2 border-b border-slate-100 dark:border-slate-700 pb-2">
+                                        <span class="text-xs text-slate-400 font-medium uppercase">{{ key }}</span>
+                                        <span class="col-span-2 text-sm text-slate-800 dark:text-slate-200">{{ value }}</span>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <div class="py-8 text-center">
+                                    <svg class="w-12 h-12 mx-auto text-slate-300 dark:text-slate-600 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                    </svg>
+                                    <h4 class="text-sm font-semibold text-slate-600 dark:text-slate-400 mb-1">No Extracted Data</h4>
+                                    <p class="text-xs text-slate-500 dark:text-slate-500 mb-3">Document analysis has not been performed yet. OCR extraction will populate this section with identity data parsed from uploaded documents.</p>
+                                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded-full text-[10px] font-medium border border-amber-200 dark:border-amber-800">
+                                        <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                        Awaiting OCR Processing
+                                    </div>
+                                </div>
+                            {% endif %}
                         </div>
                     </div>
-                    {% endif %}
 
-                    <!-- Rejection info -->
-                    {% if img_verification.status == 'REJECTED' and img_verification.rejection_reason %}
-                    <div class="p-3 bg-red-50 dark:bg-red-900/30 border-t border-red-200 dark:border-red-800">
-                        <p class="text-xs font-medium text-red-800 dark:text-red-300">{{ img_verification.get_rejection_reason_display }}</p>
-                        {% if img_verification.rejection_notes %}
-                        <p class="text-xs text-red-600 dark:text-red-400 mt-1">{{ img_verification.rejection_notes }}</p>
-                        {% endif %}
-                    </div>
-                    {% endif %}
-                </div>
-                {% empty %}
-                <div class="col-span-full text-center py-8 text-slate-500 dark:text-slate-400">
-                    <svg class="w-12 h-12 mx-auto mb-3 text-slate-300 dark:text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                    </svg>
-                    <p class="text-sm">No face images uploaded</p>
-                </div>
-                {% endfor %}
-            </div>
-        </div>
-    </div>
-
-    <!-- ID Card Images Section -->
-    <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700">
-        <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-700">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
-                    <svg class="w-5 h-5 text-purple-600 dark:text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" />
-                    </svg>
-                </div>
-                <div>
-                    <h2 class="text-lg font-semibold text-slate-900 dark:text-white">ID Card Documents</h2>
-                    <p class="text-sm text-slate-500 dark:text-slate-400">Verify the ID document is valid and legible</p>
-                </div>
-            </div>
-        </div>
-        <div class="p-5">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                {% for img_verification in id_card_images %}
-                <div class="relative group bg-slate-100 dark:bg-slate-700 rounded-xl overflow-hidden" id="image-card-{{ img_verification.id }}">
-                    <!-- Image -->
-                    <div class="aspect-video">
-                        <img src="{{ img_verification.image.image.url }}" alt="ID Card" class="w-full h-full object-contain bg-slate-200 dark:bg-slate-600">
-                    </div>
-                    
-                    <!-- Status Overlay -->
-                    <div class="absolute top-3 right-3">
-                        {% if img_verification.status == 'PENDING' %}
-                            <span class="inline-flex items-center px-2 py-1 rounded-lg text-xs font-medium bg-yellow-500 text-white shadow-lg status-badge-{{ img_verification.id }}">
-                                Pending
-                            </span>
-                        {% elif img_verification.status == 'APPROVED' %}
-                            <span class="inline-flex items-center px-2 py-1 rounded-lg text-xs font-medium bg-green-500 text-white shadow-lg status-badge-{{ img_verification.id }}">
-                                <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
-                                </svg>
-                                Approved
-                            </span>
-                        {% elif img_verification.status == 'REJECTED' %}
-                            <span class="inline-flex items-center px-2 py-1 rounded-lg text-xs font-medium bg-red-500 text-white shadow-lg status-badge-{{ img_verification.id }}">
-                                <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                </svg>
-                                Rejected
-                            </span>
-                        {% endif %}
-                    </div>
-
-                    <!-- Actions (show only for pending sessions) -->
-                    {% if session.status == 'COMPLETED_PENDING_MANUAL_VERIFICATION' %}
-                    <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
-                        <div class="flex gap-2">
-                            <button onclick="approveImage({{ img_verification.id }})" 
-                                    class="flex-1 px-3 py-2 bg-green-500 hover:bg-green-600 text-white text-sm font-medium rounded-lg transition-colors flex items-center justify-center">
-                                <svg class="w-4 h-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                                </svg>
-                                Approve
-                            </button>
-                            <button onclick="openRejectModal({{ img_verification.id }})" 
-                                    class="flex-1 px-3 py-2 bg-red-500 hover:bg-red-600 text-white text-sm font-medium rounded-lg transition-colors flex items-center justify-center">
-                                <svg class="w-4 h-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                                </svg>
-                                Reject
-                            </button>
+                    <!-- Back of Card -->
+                    <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+                        <div class="bg-slate-50 dark:bg-slate-700/50 px-4 py-2 border-b border-slate-200 dark:border-slate-600 flex justify-between items-center">
+                            <span class="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase">Back of Card</span>
+                            {% if id_card_back and id_card_back.ocr_performed %}
+                            <span class="text-[10px] bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300 px-2 py-0.5 rounded border border-green-200 dark:border-green-800">OCR Complete</span>
+                            {% endif %}
+                        </div>
+                        <div class="p-4">
+                            {% if id_card_back and id_card_back.ocr_performed and id_card_back.ocr_data %}
+                                <div class="space-y-3">
+                                    {% for key, value in id_card_back.ocr_data.items %}
+                                    <div class="grid grid-cols-3 gap-2 border-b border-slate-100 dark:border-slate-700 pb-2">
+                                        <span class="text-xs text-slate-400 font-medium uppercase">{{ key }}</span>
+                                        <span class="col-span-2 text-sm text-slate-800 dark:text-slate-200">{{ value }}</span>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <div class="py-8 text-center">
+                                    <svg class="w-12 h-12 mx-auto text-slate-300 dark:text-slate-600 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                    </svg>
+                                    <h4 class="text-sm font-semibold text-slate-600 dark:text-slate-400 mb-1">No Extracted Data</h4>
+                                    <p class="text-xs text-slate-500 dark:text-slate-500 mb-3">Document analysis has not been performed yet. OCR extraction will populate this section with identity data parsed from uploaded documents.</p>
+                                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded-full text-[10px] font-medium border border-amber-200 dark:border-amber-800">
+                                        <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                        Awaiting OCR Processing
+                                    </div>
+                                </div>
+                            {% endif %}
                         </div>
                     </div>
-                    {% endif %}
 
-                    <!-- Rejection info -->
-                    {% if img_verification.status == 'REJECTED' and img_verification.rejection_reason %}
-                    <div class="p-3 bg-red-50 dark:bg-red-900/30 border-t border-red-200 dark:border-red-800">
-                        <p class="text-xs font-medium text-red-800 dark:text-red-300">{{ img_verification.get_rejection_reason_display }}</p>
-                        {% if img_verification.rejection_notes %}
-                        <p class="text-xs text-red-600 dark:text-red-400 mt-1">{{ img_verification.rejection_notes }}</p>
-                        {% endif %}
-                    </div>
-                    {% endif %}
                 </div>
-                {% empty %}
-                <div class="col-span-full text-center py-8 text-slate-500 dark:text-slate-400">
-                    <svg class="w-12 h-12 mx-auto mb-3 text-slate-300 dark:text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                    </svg>
-                    <p class="text-sm">No ID card images uploaded</p>
-                </div>
-                {% endfor %}
-            </div>
+            </section>
         </div>
-    </div>
-
-    <!-- Final Decision Section -->
-    {% if session.status == 'COMPLETED_PENDING_MANUAL_VERIFICATION' %}
-    <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5">
-        <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-4">Final Decision</h3>
-        
-        <div class="mb-4">
-            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Review Notes (Optional)</label>
-            <textarea id="review-notes" rows="3" placeholder="Add any notes about this verification..." 
-                      class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:text-white dark:placeholder-slate-400 resize-none"></textarea>
-        </div>
-
-        <div class="flex flex-col sm:flex-row gap-3">
-            <button onclick="completeReview('approve')" id="btn-approve"
-                    class="flex-1 px-6 py-3 bg-green-600 hover:bg-green-700 text-white text-sm font-semibold rounded-lg transition-colors flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed">
-                <svg class="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                Approve Verification
-            </button>
-            <button onclick="completeReview('reject')" id="btn-reject"
-                    class="flex-1 px-6 py-3 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-lg transition-colors flex items-center justify-center">
-                <svg class="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                Reject Verification
-            </button>
-        </div>
-    </div>
-    {% endif %}
-
-    <!-- Review History (for completed reviews) -->
-    {% if review.completed_at %}
-    <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5">
-        <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-4">Review Summary</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-                <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Reviewed By</p>
-                <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ review.reviewer.email }}</p>
-            </div>
-            <div>
-                <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Completed At</p>
-                <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ review.completed_at|date:"M d, Y H:i" }}</p>
-            </div>
-            {% if review.notes %}
-            <div class="col-span-full">
-                <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Notes</p>
-                <p class="text-sm text-slate-700 dark:text-slate-300">{{ review.notes }}</p>
-            </div>
-            {% endif %}
-        </div>
-    </div>
-    {% endif %}
-</div>
-
-<!-- Reject Modal -->
-<div id="reject-modal" class="fixed inset-0 z-50 hidden">
-    <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onclick="closeRejectModal()"></div>
-    <div class="absolute inset-0 flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-slate-800 rounded-xl shadow-2xl w-full max-w-md">
-            <div class="p-5 border-b border-slate-200 dark:border-slate-700">
-                <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Reject Image</h3>
-                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Please provide a reason for rejection</p>
-            </div>
-            <div class="p-5 space-y-4">
-                <input type="hidden" id="reject-image-id">
+        <div class="xl:col-span-4 space-y-6">
+            <!-- Visual Evidence Section -->
+            <section>
+                <h3 class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                    Visual Evidence
+                </h3>
                 
-                <div>
-                    <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Rejection Reason</label>
-                    <select id="rejection-reason" class="w-full px-3 py-2 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg text-sm focus:ring-2 focus:ring-red-500 focus:border-red-500 dark:text-white">
-                        <option value="">Select a reason...</option>
-                        {% for code, label in rejection_reasons %}
-                        <option value="{{ code }}">{{ label }}</option>
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm">
+                    {% if id_card_images or face_images %}
+                    <div class="grid grid-cols-3 gap-3">
+                        {% for img in id_card_images %}
+                        <div class="relative group">
+                            <div class="aspect-square bg-slate-100 dark:bg-slate-700 rounded-lg border border-slate-200 dark:border-slate-600 overflow-hidden relative cursor-pointer" onclick="openImageViewer('{{ img.image.url }}', 'ID Document')">
+                                <img src="{{ img.image.url }}" class="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity">
+                                <div class="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/30 flex items-center justify-center transition-all">
+                                    <svg class="w-6 h-6 text-white opacity-0 group-hover:opacity-100 transform scale-75 group-hover:scale-100 transition-all drop-shadow-md" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+                                </div>
+                            </div>
+                            <span class="block text-[10px] font-medium text-slate-500 mt-1 text-center">ID ({{ forloop.counter }})</span>
+                        </div>
                         {% endfor %}
-                    </select>
+
+                        {% for img in face_images %}
+                        <div class="relative group">
+                            <div class="aspect-square bg-slate-100 dark:bg-slate-700 rounded-lg border border-slate-200 dark:border-slate-600 overflow-hidden relative cursor-pointer" onclick="openImageViewer('{{ img.image.url }}', 'Selfie Capture')">
+                                <img src="{{ img.image.url }}" class="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity">
+                                <div class="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/30 flex items-center justify-center transition-all">
+                                    <svg class="w-6 h-6 text-white opacity-0 group-hover:opacity-100 transform scale-75 group-hover:scale-100 transition-all drop-shadow-md" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+                                </div>
+                            </div>
+                            <span class="block text-[10px] font-medium text-slate-500 mt-1 text-center">Selfie</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="py-8 text-center">
+                        <svg class="w-12 h-12 mx-auto text-slate-300 dark:text-slate-600 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        <p class="text-sm font-medium text-slate-500 dark:text-slate-400">No evidence uploaded</p>
+                        <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">Documents will appear here once submitted</p>
+                    </div>
+                    {% endif %}
                 </div>
-                
-                <div>
-                    <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Additional Notes (Optional)</label>
-                    <textarea id="rejection-notes" rows="3" placeholder="Provide additional details..." 
-                              class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg text-sm focus:ring-2 focus:ring-red-500 focus:border-red-500 dark:text-white dark:placeholder-slate-400 resize-none"></textarea>
+            </section>
+
+            <!-- Session Decision Section -->
+            <div class="sticky top-6">
+                {% if session.status == 'APPROVED' %}
+                <!-- Approved State -->
+                <div class="bg-green-50 dark:bg-green-900/30 rounded-xl border border-green-200 dark:border-green-800 shadow-lg overflow-hidden">
+                    <div class="p-6 text-center">
+                        <div class="w-16 h-16 mx-auto mb-4 bg-green-100 dark:bg-green-900/50 rounded-full flex items-center justify-center">
+                            <svg class="w-8 h-8 text-green-600 dark:text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-bold text-green-800 dark:text-green-200 mb-1">Identity Approved</h3>
+                        <p class="text-sm text-green-600 dark:text-green-400">This session has been verified and approved.</p>
+                        {% if review.completed_at %}
+                        <p class="text-xs text-green-500 dark:text-green-500 mt-3">{{ review.completed_at|date:"M d, Y H:i" }}</p>
+                        {% endif %}
+                        {% if review.notes %}
+                        <div class="mt-4 pt-4 border-t border-green-200 dark:border-green-800 text-left">
+                            <span class="text-xs font-bold text-green-700 dark:text-green-300 uppercase">Notes</span>
+                            <p class="text-sm text-green-600 dark:text-green-400 mt-1">{{ review.notes }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% elif session.status == 'REJECTED' %}
+                <!-- Rejected State -->
+                <div class="bg-red-50 dark:bg-red-900/30 rounded-xl border border-red-200 dark:border-red-800 shadow-lg overflow-hidden">
+                    <div class="p-6 text-center">
+                        <div class="w-16 h-16 mx-auto mb-4 bg-red-100 dark:bg-red-900/50 rounded-full flex items-center justify-center">
+                            <svg class="w-8 h-8 text-red-600 dark:text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-bold text-red-800 dark:text-red-200 mb-1">Identity Rejected</h3>
+                        <p class="text-sm text-red-600 dark:text-red-400">This session has been reviewed and rejected.</p>
+                        {% if review.rejection_code %}
+                        <div class="inline-flex items-center gap-1.5 mt-3 px-3 py-1 bg-red-100 dark:bg-red-900/50 rounded-full">
+                            <span class="text-xs font-medium text-red-700 dark:text-red-300">{{ review.get_rejection_code_display }}</span>
+                        </div>
+                        {% endif %}
+                        {% if review.completed_at %}
+                        <p class="text-xs text-red-500 dark:text-red-500 mt-3">{{ review.completed_at|date:"M d, Y H:i" }}</p>
+                        {% endif %}
+                        {% if review.notes %}
+                        <div class="mt-4 pt-4 border-t border-red-200 dark:border-red-800 text-left">
+                            <span class="text-xs font-bold text-red-700 dark:text-red-300 uppercase">Notes</span>
+                            <p class="text-sm text-red-600 dark:text-red-400 mt-1">{{ review.notes }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% else %}
+                <!-- Pending Decision Form -->
+                <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-lg overflow-hidden {% if not session_complete %}opacity-60{% endif %}">
+                    <div class="p-5 border-b border-slate-100 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-700/50">
+                        <h3 class="font-bold text-slate-800 dark:text-white">Session Decision</h3>
+                        {% if session_complete %}
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Review all evidence before submitting.</p>
+                        {% else %}
+                        <p class="text-xs text-amber-600 dark:text-amber-400 mt-1 font-medium">Session incomplete. User has not finished verification.</p>
+                        {% endif %}
+                    </div>
+
+                    {% if session_complete %}
+                    <div class="p-5 space-y-6">
+                        
+                        <div class="space-y-3">
+                            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Verification Status</label>
+                            
+                            <label class="relative flex items-center p-4 border border-slate-200 dark:border-slate-600 rounded-xl cursor-pointer hover:bg-green-50/50 dark:hover:bg-green-900/20 transition-colors group focus-within:ring-2 ring-green-500">
+                                <input type="radio" name="decision" value="approve" class="peer h-4 w-4 text-green-600 border-slate-300 dark:border-slate-500 focus:ring-green-500" required>
+                                <div class="ml-3">
+                                    <span class="block text-sm font-bold text-slate-700 dark:text-slate-200 peer-checked:text-green-700 dark:peer-checked:text-green-400">Approve Identity</span>
+                                    <span class="block text-xs text-slate-500 dark:text-slate-400">Documents are valid and face matches.</span>
+                                </div>
+                                <div class="absolute inset-0 border-2 border-transparent peer-checked:border-green-500 rounded-xl pointer-events-none"></div>
+                            </label>
+
+                            <label class="relative flex items-center p-4 border border-slate-200 dark:border-slate-600 rounded-xl cursor-pointer hover:bg-red-50/50 dark:hover:bg-red-900/20 transition-colors group focus-within:ring-2 ring-red-500">
+                                <input type="radio" name="decision" value="reject" class="peer h-4 w-4 text-red-600 border-slate-300 dark:border-slate-500 focus:ring-red-500" id="reject-radio">
+                                <div class="ml-3">
+                                    <span class="block text-sm font-bold text-slate-700 dark:text-slate-200 peer-checked:text-red-700 dark:peer-checked:text-red-400">Reject Identity</span>
+                                    <span class="block text-xs text-slate-500 dark:text-slate-400">Documents invalid, expired, or mismatch.</span>
+                                </div>
+                                <div class="absolute inset-0 border-2 border-transparent peer-checked:border-red-500 rounded-xl pointer-events-none"></div>
+                            </label>
+                        </div>
+
+                        <div id="rejection-details" class="hidden space-y-3 pt-2 border-t border-slate-100 dark:border-slate-700">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-2">Rejection Reason <span class="text-red-500">*</span></label>
+                                <select name="rejection_code" id="rejection-code-select" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5" required>
+                                    <option value="">Select a reason...</option>
+                                    <option value="ID_EXPIRED">Document Expired</option>
+                                    <option value="ID_BLURRY">Document Blurry / Unreadable</option>
+                                    <option value="FACE_MISMATCH">Face Does Not Match ID</option>
+                                    <option value="FRAUD_SUSPECTED">Suspected Fraud / Tampering</option>
+                                    <option value="DATA_MISMATCH">Data Mismatch</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-2">Internal Notes</label>
+                            <textarea name="admin_notes" rows="4" class="block p-2.5 w-full text-sm text-slate-900 dark:text-white bg-slate-50 dark:bg-slate-700 rounded-lg border border-slate-300 dark:border-slate-600 focus:ring-blue-500 focus:border-blue-500 resize-none placeholder-slate-400 dark:placeholder-slate-500" placeholder="Add details about your decision (optional)..."></textarea>
+                        </div>
+
+                        <div class="pt-2">
+                            <button type="submit" class="w-full text-white bg-slate-900 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-700 focus:ring-4 focus:ring-slate-300 dark:focus:ring-blue-800 font-medium rounded-lg text-sm px-5 py-4 text-center shadow-lg transition-transform active:scale-[0.99]">
+                                Submit Final Decision
+                            </button>
+                        </div>
+
+                    </div>
+                    {% else %}
+                    <div class="p-8 text-center">
+                        <svg class="w-12 h-12 mx-auto text-amber-400 dark:text-amber-500 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                        <h4 class="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Session Incomplete</h4>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">The user has not completed all verification steps. You cannot approve or reject until the session is complete.</p>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
                 </div>
             </div>
-            <div class="p-5 border-t border-slate-200 dark:border-slate-700 flex gap-3">
-                <button onclick="closeRejectModal()" class="flex-1 px-4 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-300 text-sm font-medium rounded-lg transition-colors">
-                    Cancel
-                </button>
-                <button onclick="confirmReject()" class="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-lg transition-colors">
-                    Confirm Rejection
-                </button>
-            </div>
+        </div>
+
+    </div>
+</form>
+
+<div id="image-viewer-modal" class="fixed inset-0 z-[100] hidden">
+    <div class="absolute inset-0 bg-black/95 backdrop-blur-md transition-opacity" onclick="closeImageViewer()"></div>
+    
+    <div class="absolute inset-0 flex flex-col items-center justify-center p-4">
+        <div class="absolute top-0 w-full p-4 flex justify-between items-center text-white/80 z-20">
+            <h3 id="viewer-title" class="font-medium text-lg tracking-wide">Evidence View</h3>
+            <button type="button" onclick="closeImageViewer()" class="p-2 bg-white/10 hover:bg-white/20 rounded-full transition-colors text-white">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+        </div>
+        
+        <div class="relative w-full h-full flex items-center justify-center pointer-events-none">
+            <img id="viewer-image" src="" class="pointer-events-auto max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl border border-white/10 transform transition-transform duration-200">
+        </div>
+
+        <div class="absolute bottom-8 flex gap-4 z-20">
+            <button type="button" onclick="window.open(document.getElementById('viewer-image').src, '_blank')" class="flex items-center gap-2 px-5 py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-full text-sm font-medium transition-colors border border-white/20 backdrop-blur-md">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+                Open Original
+            </button>
         </div>
     </div>
 </div>
 
 <script>
-    const csrfToken = '{{ csrf_token }}';
-    const sessionId = '{{ session.id }}';
-
-    function approveImage(imageId) {
-        const formData = new FormData();
-        formData.append('action', 'approve');
-        formData.append('csrfmiddlewaretoken', csrfToken);
-
-        fetch(`/dashboard/verify-image/${imageId}/`, {
-            method: 'POST',
-            body: formData
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                updateImageStatus(imageId, 'APPROVED');
-            } else {
-                alert('Error: ' + data.error);
-            }
-        })
-        .catch(error => {
-            console.error('Error:', error);
-            alert('An error occurred');
-        });
-    }
-
-    function openRejectModal(imageId) {
-        document.getElementById('reject-image-id').value = imageId;
-        document.getElementById('rejection-reason').value = '';
-        document.getElementById('rejection-notes').value = '';
-        document.getElementById('reject-modal').classList.remove('hidden');
-    }
-
-    function closeRejectModal() {
-        document.getElementById('reject-modal').classList.add('hidden');
-    }
-
-    function confirmReject() {
-        const imageId = document.getElementById('reject-image-id').value;
-        const reason = document.getElementById('rejection-reason').value;
-        const notes = document.getElementById('rejection-notes').value;
-
-        if (!reason) {
-            alert('Please select a rejection reason');
-            return;
-        }
-
-        const formData = new FormData();
-        formData.append('action', 'reject');
-        formData.append('rejection_reason', reason);
-        formData.append('rejection_notes', notes);
-        formData.append('csrfmiddlewaretoken', csrfToken);
-
-        fetch(`/dashboard/verify-image/${imageId}/`, {
-            method: 'POST',
-            body: formData
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                updateImageStatus(imageId, 'REJECTED');
-                closeRejectModal();
-            } else {
-                alert('Error: ' + data.error);
-            }
-        })
-        .catch(error => {
-            console.error('Error:', error);
-            alert('An error occurred');
-        });
-    }
-
-    function updateImageStatus(imageId, status) {
-        const card = document.getElementById(`image-card-${imageId}`);
-        const badge = card.querySelector(`[class*="status-badge"]`);
+    // --- Modal Logic ---
+    function openImageViewer(url, title) {
+        const modal = document.getElementById('image-viewer-modal');
+        const img = document.getElementById('viewer-image');
+        const titleEl = document.getElementById('viewer-title');
         
-        if (status === 'APPROVED') {
-            badge.className = 'inline-flex items-center px-2 py-1 rounded-lg text-xs font-medium bg-green-500 text-white shadow-lg';
-            badge.innerHTML = `<svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>Approved`;
-        } else if (status === 'REJECTED') {
-            badge.className = 'inline-flex items-center px-2 py-1 rounded-lg text-xs font-medium bg-red-500 text-white shadow-lg';
-            badge.innerHTML = `<svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>Rejected`;
-        }
+        img.src = url;
+        titleEl.innerText = title || 'Evidence View';
+        
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden'; // Lock scroll
     }
 
-    function completeReview(action) {
-        const notes = document.getElementById('review-notes').value;
+    function closeImageViewer() {
+        const modal = document.getElementById('image-viewer-modal');
+        modal.classList.add('hidden');
+        document.body.style.overflow = ''; // Unlock scroll
+    }
+
+    // Keyboard support for modal
+    document.addEventListener('keydown', function(event) {
+        if (event.key === "Escape") closeImageViewer();
+    });
+
+    // --- OCR Processing Logic ---
+    function performOCR() {
+        const btn = document.getElementById('ocr-btn');
+        const originalContent = btn.innerHTML;
         
-        const formData = new FormData();
-        formData.append('action', action);
-        formData.append('notes', notes);
-        formData.append('csrfmiddlewaretoken', csrfToken);
+        // Show loading state
+        btn.disabled = true;
+        btn.innerHTML = `
+            <svg class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            Processing...
+        `;
 
-        // Disable buttons while processing
-        document.getElementById('btn-approve').disabled = true;
-        document.getElementById('btn-reject').disabled = true;
-
-        fetch(`/dashboard/complete-review/${sessionId}/`, {
+        fetch("{% url 'perform_ocr' session.id %}", {
             method: 'POST',
-            body: formData
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json',
+            },
         })
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                window.location.href = data.redirect_url;
+                // Reload the page to show updated OCR data
+                window.location.reload();
             } else {
-                alert('Error: ' + data.error);
-                document.getElementById('btn-approve').disabled = false;
-                document.getElementById('btn-reject').disabled = false;
+                alert(data.error || 'OCR processing failed.');
+                btn.disabled = false;
+                btn.innerHTML = originalContent;
             }
         })
         .catch(error => {
             console.error('Error:', error);
-            alert('An error occurred');
-            document.getElementById('btn-approve').disabled = false;
-            document.getElementById('btn-reject').disabled = false;
+            alert('An error occurred while processing OCR.');
+            btn.disabled = false;
+            btn.innerHTML = originalContent;
         });
     }
+
+    // --- Form Interaction Logic ---
+    const decisionRadios = document.querySelectorAll('input[name="decision"]');
+    const rejectionDetails = document.getElementById('rejection-details');
+    const rejectionSelect = document.querySelector('select[name="rejection_code"]');
+
+    decisionRadios.forEach(radio => {
+        radio.addEventListener('change', function() {
+            if (this.value === 'reject') {
+                rejectionDetails.classList.remove('hidden');
+                rejectionSelect.setAttribute('required', 'required');
+            } else {
+                rejectionDetails.classList.add('hidden');
+                rejectionSelect.removeAttribute('required');
+                rejectionSelect.value = ""; // Reset value
+            }
+        });
+    });
 </script>
 {% endblock %}
