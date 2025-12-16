@@ -82,7 +82,7 @@ class UserDashboardView(LoginRequiredMixin, View):
         }
 
         # Recent sessions (last 5)
-        recent_sessions = sessions.order_by('-created_at')[:5]
+        recent_sessions = sessions.order_by('-created_at')[:8]
 
         context = {
             'stats': stats,
