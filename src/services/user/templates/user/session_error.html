@@ -1,35 +1,19 @@
 {% extends 'public_base.html' %}
 
 {% block content %}
-<div class="bg-white/95 backdrop-blur-md border-2 border-white/80 ring-1 ring-red-500/10 rounded-3xl shadow-2xl overflow-hidden text-center">
+<div class="flex flex-col items-center justify-center min-h-[50vh] pt-20 text-center">
 
-    <div class="px-6 sm:px-8 pt-8 sm:pt-10 pb-6 bg-gradient-to-br from-rose-50/70 via-white to-orange-50/50 border-b border-rose-100">
-        <div class="relative w-20 h-20 mx-auto mb-6">
-            <div class="absolute inset-0 bg-red-100 rounded-full animate-ping opacity-70"></div>
-            <div class="absolute inset-0 bg-red-50 rounded-full"></div>
-            <div class="relative w-20 h-20 rounded-full flex items-center justify-center border border-red-100 shadow-sm text-red-500 bg-white">
-                <svg class="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                </svg>
-            </div>
-        </div>
-
-        <h2 class="text-2xl font-bold text-slate-900 tracking-tight mb-2">Link Expired or Invalid</h2>
-        <p class="text-sm text-slate-500 leading-relaxed max-w-sm mx-auto">
-            For your security, the verification link you used has expired or is invalid. Please request a new link to continue the verification process.
-        </p>
+    <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mb-6">
+        <svg class="w-10 h-10 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
     </div>
 
-    <div class="px-6 sm:px-8 py-6 space-y-3 bg-gradient-to-b from-white via-white to-slate-50/70">
-        <a href="#" class="w-full flex items-center justify-center px-4 py-3.5 bg-gradient-to-r from-slate-900 to-slate-800 hover:from-slate-800 hover:to-slate-700 text-white font-semibold rounded-xl transition-all shadow-xl shadow-slate-900/20 hover:shadow-2xl transform active:scale-[0.98]">
-            Request New Link
-        </a>
+    <h2 class="text-xl font-bold text-gray-900 mb-4">Link Expired</h2>
 
-        <a href="mailto:support@kyc-verification.com" class="w-full flex items-center justify-center px-4 py-3 text-slate-700 bg-white hover:bg-slate-50 font-medium rounded-xl border border-slate-100 transition-colors">
-            Contact Support
-        </a>
-    </div>
+    <p class="text-gray-500 text-sm max-w-xs mx-auto leading-relaxed">
+        This verification link is no longer valid.
+    </p>
 
 </div>
-
 {% endblock %}

@@ -1,137 +1,75 @@
 {% extends 'public_base.html' %}
+{% load static %}
 
 {% block content %}
-<div class="bg-white/95 backdrop-blur-md border-2 border-white/80 ring-1 ring-slate-900/5 rounded-3xl shadow-2xl overflow-hidden">
+<div class="flex flex-col items-center justify-center min-h-[calc(100vh-140px)] w-full space-y-12">
 
-    <div class="pt-8 sm:pt-10 pb-5 sm:pb-6 px-6 sm:px-8 text-center bg-gradient-to-br from-blue-50/60 via-white to-purple-50/30 border-b border-slate-100">
-        <div class="relative w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-5 sm:mb-6">
-            <div class="absolute inset-0 bg-blue-100 rounded-full animate-pulse opacity-50"></div>
-            <div class="relative bg-gradient-to-tr from-blue-50 to-white border border-blue-100 w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center shadow-sm text-blue-600">
-                <svg class="w-7 h-7 sm:w-8 sm:h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-            </div>
+    <div class="flex flex-col items-center text-center space-y-8">
+        <div class="w-28 h-28 rounded-full bg-blue-500 flex items-center justify-center shadow-sm">
+            <svg class="w-14 h-14 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0c0 .884-.5 2-2 2h4c-1.5 0-2-1.116-2-2z" />
+            </svg>
         </div>
 
-        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Identity Verification</h2>
-        <p class="mt-2 sm:mt-3 text-slate-500 text-xs sm:text-sm leading-relaxed max-w-xs mx-auto px-2">
-            Please complete the following steps to verify your account. Your data is processed securely.
-        </p>
-    </div>
-
-    <div class="px-6 sm:px-8 pb-6 sm:pb-8 pt-2">
-        <div class="relative space-y-6 sm:space-y-8">
-
-            <div class="absolute left-[15px] top-4 bottom-4 w-0.5 bg-slate-100 -z-10"></div>
-
-            <div class="relative flex items-start group">
-                <div class="flex-shrink-0 bg-white border-4 border-white rounded-full">
-                    <div class="flex items-center justify-center w-8 h-8 rounded-full bg-blue-600 text-white font-bold text-sm shadow-md ring-2 ring-blue-100">
-                        1
-                    </div>
-                </div>
-                <div class="ml-4 pt-1 flex-1">
-                    <h3 class="text-sm font-semibold text-slate-900 group-hover:text-blue-600 transition-colors">Government ID</h3>
-                    <p class="text-xs text-slate-500 mt-1 leading-relaxed">Prepare a valid Passport, Driver's License, or National ID card.</p>
-                </div>
-            </div>
-
-            <div class="relative flex items-start group">
-                <div class="flex-shrink-0 bg-white border-4 border-white rounded-full">
-                    <div class="flex items-center justify-center w-8 h-8 rounded-full bg-slate-50 text-slate-500 font-semibold text-sm border border-slate-200">
-                        2
-                    </div>
-                </div>
-                <div class="ml-4 pt-1 flex-1">
-                    <h3 class="text-sm font-semibold text-slate-900 group-hover:text-blue-600 transition-colors">Selfie Check</h3>
-                    <p class="text-xs text-slate-500 mt-1 leading-relaxed">Take a quick photo to confirm the ID belongs to you.</p>
-                </div>
-            </div>
-
-            <div class="relative flex items-start group">
-                <div class="flex-shrink-0 bg-white border-4 border-white rounded-full">
-                    <div class="flex items-center justify-center w-8 h-8 rounded-full bg-slate-50 text-slate-500 font-semibold text-sm border border-slate-200">
-                        3
-                    </div>
-                </div>
-                <div class="ml-4 pt-1 flex-1">
-                    <h3 class="text-sm font-semibold text-slate-900 group-hover:text-blue-600 transition-colors">Instant Review</h3>
-                    <p class="text-xs text-slate-500 mt-1 leading-relaxed">Our AI reviews your data in real-time. No waiting.</p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="p-3 sm:p-4 bg-slate-50/70 border-t border-slate-100">
-        <button id="btn-start" onclick="startFlow()"
-            class="w-full flex items-center justify-center px-4 py-3.5 sm:py-4 bg-gradient-to-r from-slate-900 to-slate-800 hover:from-slate-800 hover:to-slate-700 active:from-slate-950 active:to-slate-900 disabled:from-slate-400 disabled:to-slate-400 disabled:cursor-not-allowed text-white font-semibold text-sm sm:text-base rounded-xl transition-all shadow-xl shadow-slate-900/25 hover:shadow-2xl transform active:scale-[0.98]">
-            <span id="btn-text">Start Verification</span>
-            <svg id="btn-arrow" class="w-4 h-4 ml-2 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-            </svg>
-            <svg id="btn-spinner" class="hidden animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-            </svg>
-        </button>
-        {% load static %}
-        <script src="{% static 'js/camera-utils.js' %}"></script>
-        <script>
-            const btnStart = document.getElementById('btn-start');
-            const btnText = document.getElementById('btn-text');
-            const btnArrow = document.getElementById('btn-arrow');
-            const btnSpinner = document.getElementById('btn-spinner');
-
-            function showLoading() {
-                btnStart.disabled = true;
-                btnText.textContent = 'Starting...';
-                btnArrow.classList.add('hidden');
-                btnSpinner.classList.remove('hidden');
-            }
-
-            function hideLoading() {
-                btnStart.disabled = false;
-                btnText.textContent = 'Start Verification';
-                btnArrow.classList.remove('hidden');
-                btnSpinner.classList.add('hidden');
-            }
-
-            function startFlow() {
-                if (btnStart.disabled) return;
-                
-                showLoading();
-                
-                const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-                const formData = new FormData();
-                formData.append('step', 'start_flow');
-
-                fetch(window.location.href, {
-                    method: 'POST',
-                    headers: {
-                        'X-CSRFToken': csrfToken
-                    },
-                    body: formData
-                }).then(res => {
-                    if(res.ok) {
-                        clearAllSessionData();
-                        window.location.reload(); // Reload triggers the GET logic -> Step 1
-                    } else {
-                        hideLoading();
-                        alert('Failed to start verification. Please try again.');
-                    }
-                }).catch(err => {
-                    console.error('Error:', err);
-                    hideLoading();
-                    alert('An error occurred. Please try again.');
-                });
-            }
-            </script>
-        <div class="mt-3 text-center">
-            <p class="text-[10px] text-slate-400">
-                Powered by <span class="font-semibold text-slate-500">KYC-Verification AI</span>
+        <div class="bg-gray-50 border border-gray-200 px-8 py-4 rounded-md">
+            <p class="text-gray-500 text-sm font-medium">
+                Instant estimate analyzed by AI
             </p>
         </div>
     </div>
 
+    <div class="w-full max-w-xs">
+        <button id="btn-start" onclick="startFlow()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-base py-4 rounded shadow-sm uppercase tracking-wide transition-colors">
+            <span id="btn-text">Verify Your Identity</span>
+            <svg id="btn-spinner" class="hidden animate-spin h-5 w-5 text-white mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+        </button>
+    </div>
+
 </div>
+
+<script src="{% static 'js/camera-utils.js' %}"></script>
+<script>
+    const btnStart = document.getElementById('btn-start');
+    const btnText = document.getElementById('btn-text');
+    const btnSpinner = document.getElementById('btn-spinner');
+
+    function showLoading() {
+        btnStart.disabled = true;
+        btnText.classList.add('hidden');
+        btnSpinner.classList.remove('hidden');
+    }
+
+    function startFlow() {
+        if (btnStart.disabled) return;
+        showLoading();
+
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+        const formData = new FormData();
+        formData.append('step', 'start_flow');
+
+        fetch(window.location.href, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrfToken },
+            body: formData
+        }).then(res => {
+            if(res.ok) {
+                clearAllSessionData();
+                window.location.reload();
+            } else {
+                btnStart.disabled = false;
+                btnText.classList.remove('hidden');
+                btnSpinner.classList.add('hidden');
+                alert('Failed to start verification.');
+            }
+        }).catch(err => {
+            console.error(err);
+            btnStart.disabled = false;
+            btnText.classList.remove('hidden');
+            btnSpinner.classList.add('hidden');
+        });
+    }
+</script>
 {% endblock %}
