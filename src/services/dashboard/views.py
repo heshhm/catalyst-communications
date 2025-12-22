@@ -357,14 +357,26 @@ class IncompleteSessionsView(LoginRequiredMixin, View):
         return render(request, self.template_name, context)
 
 
+# views.py
+import easyocr
+import json
+from PIL import Image
+import numpy as np
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.views import View
+from django.utils import timezone
+from src.services.user.models import VerificationSession, SessionImage
+
+
 class PerformOCRView(LoginRequiredMixin, View):
-    """Trigger OCR processing for ID card images in a session."""
     login_url = '/auth/login/'
 
     def post(self, request, session_id, *args, **kwargs):
         try:
             client_app = request.user.client_app
-        except ClientApp.DoesNotExist:
+        except AttributeError:  # Handle case where user has no client_app
             return JsonResponse({'success': False, 'error': 'No client app'}, status=403)
 
         session = get_object_or_404(
@@ -373,7 +385,7 @@ class PerformOCRView(LoginRequiredMixin, View):
             client=client_app
         )
 
-        # Get ID card images
+        # Get all ID card images
         id_card_images = session.images.filter(category='ID_CARD')
 
         if not id_card_images.exists():
@@ -382,20 +394,214 @@ class PerformOCRView(LoginRequiredMixin, View):
                 'error': 'No ID card images found for this session.'
             }, status=400)
 
-        # Perform OCR on each ID card image
-        for image in id_card_images:
-            if not image.ocr_performed:
-                self._perform_ocr(image)
+        # Initialize EasyOCR reader (supports French)
+        # Note: Loading this per request is heavy. In production, consider a worker or global instance.
+        reader = easyocr.Reader(['fr'], gpu=False)
+
+        processed_count = 0
+        results_summary = []
+
+        for image_obj in id_card_images:
+            if not image_obj.ocr_performed:
+                try:
+                    # Perform the smart OCR
+                    extracted = self._perform_ocr(reader, image_obj)
+                    
+                    # Save results to DB
+                    image_obj.ocr_data = extracted
+                    image_obj.ocr_performed = True
+                    image_obj.save()
+                    
+                    processed_count += 1
+                    results_summary.append({
+                        'image_id': image_obj.id,
+                        'side': extracted.get('card_side', 'UNKNOWN'),
+                        'data': extracted
+                    })
+                except Exception as e:
+                    print(f"OCR error on image {image_obj.id}: {e}")
+
+        if processed_count == 0:
+            return JsonResponse({
+                'success': False,
+                'error': 'All images already processed or failed.'
+            })
 
         return JsonResponse({
             'success': True,
-            'message': 'OCR processing completed successfully.'
+            'message': f'OCR processing completed for {processed_count} image(s).',
+            'results': results_summary
         })
 
-    def _perform_ocr(self, image):
+    def _perform_ocr(self, reader, image_obj):
         """
-        Perform OCR on a single image.
-        This method will be implemented later with actual OCR logic.
+        Reads image, detects front vs back, and routes to the correct parser.
         """
-        # TODO: Implement actual OCR processing
-        pass
+        img_path = image_obj.image.path
+        img = Image.open(img_path).convert('RGB')
+        img_np = np.array(img)
+
+        # 1. Get raw results with bounding boxes
+        # detail=1 gives us coordinates: [ ([[x,y]...], text, conf), ... ]
+        results = reader.readtext(img_np, detail=1)
+
+        # 2. Check for MRZ (Machine Readable Zone) to detect Back Side
+        # Look for lines containing "<<" or starting with "IDFRA"
+        mrz_lines = []
+        for bbox, text, conf in results:
+            clean_text = text.replace(" ", "").upper()
+            if "<<" in clean_text or clean_text.startswith("IDFRA"):
+                mrz_lines.append((bbox, clean_text))
+
+        # If we found at least 2 lines that look like MRZ, treat as Back Side
+        if len(mrz_lines) >= 2:
+            return self._parse_mrz(mrz_lines)
+        
+        # 3. Otherwise, treat as Front Side (Spatial Search)
+        return self._parse_front_spatial(results)
+
+    def _parse_front_spatial(self, results):
+        """
+        Logic for Front Side: Uses spatial coordinates to find values below labels.
+        """
+        structured_data = {'card_side': 'FRONT'}
+        
+        # Configuration: Label keywords and where to look for the value
+        fields_config = [
+            {'key': 'surname',      'keywords': ['surname', 'nom /', 'nom'], 'search_pos': 'below'},
+            {'key': 'given_names',  'keywords': ['given names', 'prénoms'],   'search_pos': 'below'},
+            {'key': 'birth_date',   'keywords': ['date of birth', 'naiss'],   'search_pos': 'below'},
+            {'key': 'birth_place',  'keywords': ['place of birth', 'lieu'],   'search_pos': 'below'},
+            {'key': 'expiry_date',  'keywords': ['expiry', 'expir'],          'search_pos': 'below'},
+            {'key': 'id_number',    'keywords': ['document no', 'document'],  'search_pos': 'below'},
+            {'key': 'nationality',  'keywords': ['nationalité', 'nationality'],'search_pos': 'below'},
+            {'key': 'sex',          'keywords': ['sexe', 'sex'],              'search_pos': 'below'},
+        ]
+
+        for field in fields_config:
+            value = self._find_value_by_label(results, field['keywords'], field['search_pos'])
+            if value:
+                structured_data[field['key']] = value
+
+        # Cleanup: Store raw text and average confidence
+        all_text = [res[1] for res in results]
+        structured_data["raw_text"] = " ".join(all_text)
+        confs = [res[2] for res in results]
+        structured_data["confidence"] = float(np.mean(confs)) if confs else 0.0
+        
+        return structured_data
+
+    def _find_value_by_label(self, results, label_keywords, search_pos='below'):
+        """
+        Helper: Finds text blocks spatially close to a specific label.
+        """
+        # 1. Find the Label Box
+        label_box = None
+        label_text = ""
+        
+        for bbox, text, conf in results:
+            lower_text = text.lower()
+            if any(kw in lower_text for kw in label_keywords):
+                label_box = bbox
+                label_text = text
+                break
+        
+        if not label_box:
+            return None
+
+        # Calculate Label Geometry
+        l_x1, l_y1 = label_box[0]
+        l_x3, l_y3 = label_box[2]
+        l_cy = (l_y1 + l_y3) / 2
+        l_cx = (l_x1 + l_x3) / 2
+        l_height = abs(l_y3 - l_y1)
+
+        best_candidate = None
+        min_dist = float('inf')
+
+        # 2. Search for the Value Box relative to Label
+        for bbox, text, conf in results:
+            if text == label_text: 
+                continue
+
+            v_x1, v_y1 = bbox[0]
+            v_x3, v_y3 = bbox[2]
+            v_cy = (v_y1 + v_y3) / 2
+            v_cx = (v_x1 + v_x3) / 2
+            
+            # Logic for "BELOW"
+            if search_pos == 'below':
+                # Must be physically below the label
+                if v_cy > l_cy + (l_height * 0.5):
+                    # Must be roughly aligned horizontally
+                    if abs(v_cx - l_cx) < 200: # Pixel tolerance
+                        dist = v_cy - l_cy
+                        # Must be close (within 4x label height)
+                        if dist < min_dist and dist < (l_height * 4): 
+                            min_dist = dist
+                            best_candidate = text
+
+        return best_candidate
+
+    def _parse_mrz(self, mrz_lines):
+        """
+        Logic for Back Side: Parses the 3 lines of Machine Readable Zone code.
+        """
+        structured_data = {'card_side': 'BACK'}
+
+        # Sort lines by vertical position (Y coordinate) to ensure Top -> Bottom order
+        mrz_lines.sort(key=lambda x: x[0][0][1])
+        
+        lines = [text for _, text in mrz_lines]
+
+        if not lines:
+            return {'error': 'Failed to parse MRZ lines'}
+
+        # Parsing logic for standard French CNIe (3 lines)
+        try:
+            # LINE 1: IDFRA...
+            if len(lines) >= 1:
+                l1 = lines[0]
+                # ID Number is usually char 5 to 14
+                if len(l1) > 14:
+                    structured_data['id_number'] = l1[5:14]
+
+            # LINE 2: 900713... (DOB, Sex, Expiry)
+            if len(lines) >= 2:
+                l2 = lines[1]
+                
+                # DOB: YYMMDD (Chars 0-6)
+                if len(l2) >= 6 and l2[0:6].isdigit():
+                    yy, mm, dd = l2[0:2], l2[2:4], l2[4:6]
+                    # Simple century guess: if > 30 assume 19xx, else 20xx
+                    prefix = "19" if int(yy) > 30 else "20"
+                    structured_data['birth_date'] = f"{prefix}{yy}-{mm}-{dd}"
+                
+                # Sex: Char 7 (M/F)
+                if len(l2) > 7:
+                    structured_data['sex'] = l2[7]
+
+                # Expiry: YYMMDD (Chars 8-14)
+                if len(l2) >= 14 and l2[8:14].isdigit():
+                    yy, mm, dd = l2[8:10], l2[10:12], l2[12:14]
+                    structured_data['expiry_date'] = f"20{yy}-{mm}-{dd}"
+            
+            # LINE 3: Names
+            if len(lines) >= 3:
+                l3 = lines[2]
+                parts = l3.split('<<')
+                if len(parts) >= 1:
+                    structured_data['surname'] = parts[0].replace('<', ' ').strip()
+                if len(parts) >= 2:
+                    structured_data['given_names'] = parts[1].replace('<', ' ').strip()
+
+        except Exception as e:
+            structured_data['mrz_error'] = str(e)
+
+        structured_data['raw_mrz'] = "\n".join(lines)
+        return structured_data
+    
+
+
+
+    

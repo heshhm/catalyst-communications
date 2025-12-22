@@ -12,8 +12,6 @@ from django.views import View
 logger = logging.getLogger(__name__)
 
 
-
-
 class VerifySessionView(View):
     def get_session(self, token):
         # We try to get the session. If not found or invalid, return None

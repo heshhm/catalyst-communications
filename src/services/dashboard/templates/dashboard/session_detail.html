@@ -1,12 +1,34 @@
 {% extends 'base.html' %}
+{% load custom_filters %}
 
 {% block content %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+    
+    .font-mrz {
+        font-family: 'Share Tech Mono', monospace;
+        letter-spacing: 0.05em;
+    }
+    
+    /* Security Guilloche Pattern Effect */
+    .security-pattern {
+        background-color: #f8fafc;
+        background-image: radial-gradient(#e2e8f0 1px, transparent 1px), radial-gradient(#e2e8f0 1px, transparent 1px);
+        background-position: 0 0, 10px 10px;
+        background-size: 20px 20px;
+    }
+    .dark .security-pattern {
+        background-color: #1e293b;
+        background-image: radial-gradient(#334155 1px, transparent 1px), radial-gradient(#334155 1px, transparent 1px);
+    }
+</style>
+
 <form method="POST" action="{% url 'complete_review' session.id %}" class="w-full max-w-[1600px] mx-auto pb-20">
     {% csrf_token %}
-    
+
     <div class="mb-8 border-b border-slate-200 dark:border-slate-700 pb-6">
         <div class="flex flex-wrap items-center justify-between gap-4">
-            
+
             <div class="flex items-center gap-4 min-w-0">
                 <div class="min-w-0">
                     <h1 class="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-3 truncate">
@@ -15,7 +37,7 @@
                         <span class="flex-shrink-0 px-2 py-0.5 rounded text-[10px] font-bold bg-orange-100 dark:bg-orange-900/50 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-800 uppercase tracking-wide">Test Data</span>
                         {% endif %}
                     </h1>
-                    <p class="text-sm text-slate-500 dark:text-slate-400 font-mono mt-1 truncate">Session ID: {{ session.id }} &bull; {{ session.created_at|date:"Y-m-d H:i" }}</p>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 font-mono mt-1 truncate">Session ID: {{ session.id }} • {{ session.created_at|date:"Y-m-d H:i" }}</p>
                 </div>
             </div>
 
@@ -43,84 +65,135 @@
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-8">
 
         <div class="xl:col-span-8 space-y-8">
-            
+
             <section>
-                <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center justify-between mb-4">
                     <h3 class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-2">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
                         Forensic Extraction
                     </h3>
-                    <span class="inline-flex items-center gap-2 px-3 py-1.5 bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400 rounded-lg text-xs font-medium cursor-not-allowed" title="Coming in Milestone 2">
-                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
-                        Disabled: Coming in Milestone 2
-                    </span>
+                    {% if id_card_images %}
+                        <button
+                            onclick="performOCR()"
+                            id="ocr-btn"
+                            class="h-9 min-w-[160px] flex items-center justify-center gap-2 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold tracking-wide uppercase transition-all shadow-sm active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                            {% if id_card_front.ocr_performed and id_card_back.ocr_performed %}disabled{% endif %}
+                        >
+                            {% if id_card_front.ocr_performed or id_card_back.ocr_performed %}
+                                <span>Re-run OCR</span>
+                            {% else %}
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
+                                <span>Run Extraction</span>
+                            {% endif %}
+                        </button>
+                    {% endif %}
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    
-                    <!-- Front of Card -->
-                    <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
-                        <div class="bg-slate-50 dark:bg-slate-700/50 px-4 py-2 border-b border-slate-200 dark:border-slate-600 flex justify-between items-center">
-                            <span class="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase">Front of Card</span>
-                            {% if id_card_front and id_card_front.ocr_performed %}
-                            <span class="text-[10px] bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300 px-2 py-0.5 rounded border border-green-200 dark:border-green-800">OCR Complete</span>
+
+                    <div class="relative bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden group hover:shadow-md transition-shadow">
+                        <div class="h-1 w-full bg-gradient-to-r from-blue-500 via-indigo-500 to-blue-500"></div>
+                        
+                        <div class="bg-slate-50 dark:bg-slate-800/50 px-4 py-3 border-b border-slate-200 dark:border-slate-700 flex justify-between items-center security-pattern">
+                            <div class="flex items-center gap-2">
+                                <div class="p-1.5 bg-white dark:bg-slate-700 rounded border border-slate-200 dark:border-slate-600 shadow-sm">
+                                    <svg class="w-4 h-4 text-blue-600 dark:text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" /></svg>
+                                </div>
+                                <span class="text-xs font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider">Identity Card <span class="text-slate-400 mx-1">/</span> Front</span>
+                            </div>
+                            {% if id_card_front.ocr_performed %}
+                                <span class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 px-2 py-1 rounded border border-emerald-100 dark:border-emerald-800">
+                                    <span class="relative flex h-1.5 w-1.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span><span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span></span>
+                                    Scanned
+                                </span>
                             {% endif %}
                         </div>
-                        <div class="p-4">
-                            {% if id_card_front and id_card_front.ocr_performed and id_card_front.ocr_data %}
-                                <div class="space-y-3">
-                                    {% for key, value in id_card_front.ocr_data.items %}
-                                    <div class="grid grid-cols-3 gap-2 border-b border-slate-100 dark:border-slate-700 pb-2">
-                                        <span class="text-xs text-slate-400 font-medium uppercase">{{ key }}</span>
-                                        <span class="col-span-2 text-sm text-slate-800 dark:text-slate-200">{{ value }}</span>
+                    
+                        <div class="p-5">
+                            {% if id_card_front.ocr_performed and id_card_front.ocr_data %}
+                                <div class="space-y-4">
+                                    <div class="grid grid-cols-1 gap-y-3">
+                                        {% for key, value in id_card_front.ocr_data.items %}
+                                            {% if key != 'raw_text' and key != 'confidence' and key != 'card_side' and value %}
+                                                <div class="flex flex-col border-b border-slate-100 dark:border-slate-700/50 pb-2 last:border-0 last:pb-0">
+                                                    <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-0.5">{{ key|humanize_key }}</span>
+                                                    <span class="text-sm text-slate-800 dark:text-slate-200 font-mrz">{{ value }}</span>
+                                                </div>
+                                            {% endif %}
+                                        {% endfor %}
                                     </div>
-                                    {% endfor %}
+                    
+                                    {% if id_card_front.ocr_data.raw_text %}
+                                    <div class="mt-4 bg-slate-50 dark:bg-slate-900/50 rounded border border-slate-100 dark:border-slate-700 p-3">
+                                        <span class="block text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-2 flex items-center gap-2">
+                                            <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" /></svg>
+                                            Raw Extraction
+                                        </span>
+                                        <p class="text-xs text-slate-600 dark:text-slate-400 font-mrz break-all leading-relaxed opacity-80">{{ id_card_front.ocr_data.raw_text }}</p>
+                                    </div>
+                                    {% endif %}
                                 </div>
                             {% else %}
-                                <div class="py-8 text-center">
-                                    <svg class="w-12 h-12 mx-auto text-slate-300 dark:text-slate-600 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                    </svg>
-                                    <h4 class="text-sm font-semibold text-slate-600 dark:text-slate-400 mb-1">No Extracted Data</h4>
-                                    <p class="text-xs text-slate-500 dark:text-slate-500 mb-3">Document analysis has not been performed yet. OCR extraction will populate this section with identity data parsed from uploaded documents.</p>
-                                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded-full text-[10px] font-medium border border-amber-200 dark:border-amber-800">
-                                        <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                                        Awaiting OCR Processing
+                                <div class="py-10 flex flex-col items-center justify-center text-center opacity-60">
+                                    <div class="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center mb-3">
+                                        <svg class="w-6 h-6 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></svg>
                                     </div>
+                                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Awaiting Analysis</p>
                                 </div>
                             {% endif %}
                         </div>
                     </div>
 
-                    <!-- Back of Card -->
-                    <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
-                        <div class="bg-slate-50 dark:bg-slate-700/50 px-4 py-2 border-b border-slate-200 dark:border-slate-600 flex justify-between items-center">
-                            <span class="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase">Back of Card</span>
-                            {% if id_card_back and id_card_back.ocr_performed %}
-                            <span class="text-[10px] bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300 px-2 py-0.5 rounded border border-green-200 dark:border-green-800">OCR Complete</span>
+                    <div class="relative bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden group hover:shadow-md transition-shadow">
+                        <div class="h-1 w-full bg-gradient-to-r from-purple-500 via-fuchsia-500 to-purple-500"></div>
+                    
+                        <div class="bg-slate-50 dark:bg-slate-800/50 px-4 py-3 border-b border-slate-200 dark:border-slate-700 flex justify-between items-center security-pattern">
+                            <div class="flex items-center gap-2">
+                                <div class="p-1.5 bg-white dark:bg-slate-700 rounded border border-slate-200 dark:border-slate-600 shadow-sm">
+                                    <svg class="w-4 h-4 text-purple-600 dark:text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 14.5v.01M12 18.5v.01M12 22.5v.01M8 22.5v.01M16 22.5v.01M4 22.5v.01M20 22.5v.01M4 18.5v.01M20 18.5v.01M4 14.5v.01M20 14.5v.01M8 18.5v.01M16 18.5v.01M8 14.5v.01M16 14.5v.01" /></svg>
+                                </div>
+                                <span class="text-xs font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider">MRZ Data <span class="text-slate-400 mx-1">/</span> Back</span>
+                            </div>
+                            {% if id_card_back.ocr_performed %}
+                                <span class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/30 px-2 py-1 rounded border border-purple-100 dark:border-purple-800">
+                                    Verified
+                                </span>
                             {% endif %}
                         </div>
-                        <div class="p-4">
-                            {% if id_card_back and id_card_back.ocr_performed and id_card_back.ocr_data %}
-                                <div class="space-y-3">
-                                    {% for key, value in id_card_back.ocr_data.items %}
-                                    <div class="grid grid-cols-3 gap-2 border-b border-slate-100 dark:border-slate-700 pb-2">
-                                        <span class="text-xs text-slate-400 font-medium uppercase">{{ key }}</span>
-                                        <span class="col-span-2 text-sm text-slate-800 dark:text-slate-200">{{ value }}</span>
+                    
+                        <div class="p-5">
+                            {% if id_card_back.ocr_performed and id_card_back.ocr_data %}
+                                <div class="space-y-4">
+                                    <div class="grid grid-cols-1 gap-y-3">
+                                        {% for key, value in id_card_back.ocr_data.items %}
+                                            {% if key != 'raw_text' and key != 'raw_mrz' and key != 'confidence' and key != 'card_side' and value %}
+                                                <div class="flex flex-col border-b border-slate-100 dark:border-slate-700/50 pb-2 last:border-0 last:pb-0">
+                                                    <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-0.5">{{ key|humanize_key }}</span>
+                                                    <span class="text-sm text-slate-800 dark:text-slate-200 font-mrz">{{ value }}</span>
+                                                </div>
+                                            {% endif %}
+                                        {% endfor %}
                                     </div>
-                                    {% endfor %}
+                    
+                                    {% if id_card_back.ocr_data.raw_mrz %}
+                                    <div class="mt-4 relative group/mrz">
+                                        <div class="absolute -inset-1 bg-gradient-to-r from-purple-100 to-blue-100 dark:from-purple-900/20 dark:to-blue-900/20 rounded opacity-50 blur"></div>
+                                        <div class="relative bg-slate-900 rounded border border-slate-800 p-3 overflow-x-auto">
+                                            <span class="block text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-2 flex items-center gap-2">
+                                                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+                                                Machine Readable Zone
+                                            </span>
+                                            <pre class="font-mrz text-xs text-emerald-400 tracking-[0.1em] leading-6 whitespace-pre">{{ id_card_back.ocr_data.raw_mrz }}</pre>
+                                        </div>
+                                    </div>
+                                    {% endif %}
                                 </div>
                             {% else %}
-                                <div class="py-8 text-center">
-                                    <svg class="w-12 h-12 mx-auto text-slate-300 dark:text-slate-600 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                    </svg>
-                                    <h4 class="text-sm font-semibold text-slate-600 dark:text-slate-400 mb-1">No Extracted Data</h4>
-                                    <p class="text-xs text-slate-500 dark:text-slate-500 mb-3">Document analysis has not been performed yet. OCR extraction will populate this section with identity data parsed from uploaded documents.</p>
-                                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded-full text-[10px] font-medium border border-amber-200 dark:border-amber-800">
-                                        <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                                        Awaiting OCR Processing
+                                <div class="py-10 flex flex-col items-center justify-center text-center opacity-60">
+                                    <div class="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center mb-3">
+                                        <svg class="w-6 h-6 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 14.5v.01M12 18.5v.01M12 22.5v.01M8 22.5v.01M16 22.5v.01M4 22.5v.01M20 22.5v.01M4 18.5v.01M20 18.5v.01M4 14.5v.01M20 14.5v.01M8 18.5v.01M16 18.5v.01M8 14.5v.01M16 14.5v.01" /></svg>
                                     </div>
+                                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Awaiting Analysis</p>
                                 </div>
                             {% endif %}
                         </div>
@@ -129,14 +202,14 @@
                 </div>
             </section>
         </div>
+
         <div class="xl:col-span-4 space-y-6">
-            <!-- Visual Evidence Section -->
             <section>
                 <h3 class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-2">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
                     Visual Evidence
                 </h3>
-                
+
                 <div class="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm">
                     {% if id_card_images or face_images %}
                     <div class="grid grid-cols-3 gap-3">
@@ -176,10 +249,8 @@
                 </div>
             </section>
 
-            <!-- Session Decision Section -->
             <div class="sticky top-6">
                 {% if session.status == 'APPROVED' %}
-                <!-- Approved State -->
                 <div class="bg-green-50 dark:bg-green-900/30 rounded-xl border border-green-200 dark:border-green-800 shadow-lg overflow-hidden">
                     <div class="p-6 text-center">
                         <div class="w-16 h-16 mx-auto mb-4 bg-green-100 dark:bg-green-900/50 rounded-full flex items-center justify-center">
@@ -201,7 +272,6 @@
                     </div>
                 </div>
                 {% elif session.status == 'REJECTED' %}
-                <!-- Rejected State -->
                 <div class="bg-red-50 dark:bg-red-900/30 rounded-xl border border-red-200 dark:border-red-800 shadow-lg overflow-hidden">
                     <div class="p-6 text-center">
                         <div class="w-16 h-16 mx-auto mb-4 bg-red-100 dark:bg-red-900/50 rounded-full flex items-center justify-center">
@@ -228,7 +298,6 @@
                     </div>
                 </div>
                 {% else %}
-                <!-- Pending Decision Form -->
                 <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-lg overflow-hidden {% if not session_complete %}opacity-60{% endif %}">
                     <div class="p-5 border-b border-slate-100 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-700/50">
                         <h3 class="font-bold text-slate-800 dark:text-white">Session Decision</h3>
@@ -241,10 +310,10 @@
 
                     {% if session_complete %}
                     <div class="p-5 space-y-6">
-                        
+
                         <div class="space-y-3">
                             <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Verification Status</label>
-                            
+
                             <label class="relative flex items-center p-4 border border-slate-200 dark:border-slate-600 rounded-xl cursor-pointer hover:bg-green-50/50 dark:hover:bg-green-900/20 transition-colors group focus-within:ring-2 ring-green-500">
                                 <input type="radio" name="decision" value="approve" class="peer h-4 w-4 text-green-600 border-slate-300 dark:border-slate-500 focus:ring-green-500" required>
                                 <div class="ml-3">
@@ -301,16 +370,14 @@
                     {% endif %}
                 </div>
                 {% endif %}
-                </div>
             </div>
         </div>
-
     </div>
 </form>
 
 <div id="image-viewer-modal" class="fixed inset-0 z-[100] hidden">
     <div class="absolute inset-0 bg-black/95 backdrop-blur-md transition-opacity" onclick="closeImageViewer()"></div>
-    
+
     <div class="absolute inset-0 flex flex-col items-center justify-center p-4">
         <div class="absolute top-0 w-full p-4 flex justify-between items-center text-white/80 z-20">
             <h3 id="viewer-title" class="font-medium text-lg tracking-wide">Evidence View</h3>
@@ -318,7 +385,7 @@
                 <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
             </button>
         </div>
-        
+
         <div class="relative w-full h-full flex items-center justify-center pointer-events-none">
             <img id="viewer-image" src="" class="pointer-events-auto max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl border border-white/10 transform transition-transform duration-200">
         </div>
@@ -333,43 +400,41 @@
 </div>
 
 <script>
-    // --- Modal Logic ---
+    // --- Image Viewer Modal ---
     function openImageViewer(url, title) {
         const modal = document.getElementById('image-viewer-modal');
         const img = document.getElementById('viewer-image');
         const titleEl = document.getElementById('viewer-title');
-        
+
         img.src = url;
         titleEl.innerText = title || 'Evidence View';
-        
+
         modal.classList.remove('hidden');
-        document.body.style.overflow = 'hidden'; // Lock scroll
+        document.body.style.overflow = 'hidden';
     }
 
     function closeImageViewer() {
         const modal = document.getElementById('image-viewer-modal');
         modal.classList.add('hidden');
-        document.body.style.overflow = ''; // Unlock scroll
+        document.body.style.overflow = '';
     }
 
-    // Keyboard support for modal
     document.addEventListener('keydown', function(event) {
         if (event.key === "Escape") closeImageViewer();
     });
 
-    // --- OCR Processing Logic ---
+    // --- OCR Trigger ---
     function performOCR() {
         const btn = document.getElementById('ocr-btn');
         const originalContent = btn.innerHTML;
-        
-        // Show loading state
+
         btn.disabled = true;
         btn.innerHTML = `
             <svg class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
             </svg>
-            Processing...
+            <span>Processing...</span>
         `;
 
         fetch("{% url 'perform_ocr' session.id %}", {
@@ -382,7 +447,6 @@
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                // Reload the page to show updated OCR data
                 window.location.reload();
             } else {
                 alert(data.error || 'OCR processing failed.');
@@ -398,7 +462,7 @@
         });
     }
 
-    // --- Form Interaction Logic ---
+    // --- Form Interaction ---
     const decisionRadios = document.querySelectorAll('input[name="decision"]');
     const rejectionDetails = document.getElementById('rejection-details');
     const rejectionSelect = document.querySelector('select[name="rejection_code"]');
@@ -411,7 +475,7 @@
             } else {
                 rejectionDetails.classList.add('hidden');
                 rejectionSelect.removeAttribute('required');
-                rejectionSelect.value = ""; // Reset value
+                rejectionSelect.value = "";
             }
         });
     });
