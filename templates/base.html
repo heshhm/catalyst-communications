@@ -94,5 +94,127 @@
             }
         }
     </script>
+    <style>
+    /* Strictly hide Google Translate toolbar/banner */
+    .goog-te-banner-frame.skiptranslate { display: none !important; }
+    body { top: 0px !important; }
+    #google_translate_element { display: none !important; }
+    .goog-tooltip { display: none !important; }
+    .goog-tooltip:hover { display: none !important; }
+    .goog-text-highlight { background-color: transparent !important; border: none !important; box-shadow: none !important; }
+</style>
+
+<script type="text/javascript">
+    function googleTranslateElementInit() {
+        new google.translate.TranslateElement({
+            pageLanguage: 'en', 
+            includedLanguages: 'en,fr', 
+            autoDisplay: false
+        }, 'google_translate_element');
+        
+        // After Google Translate initializes, check session and apply
+        checkSessionAndApply();
+    }
+</script>
+<script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+<script>
+    function toggleLanguage() {
+        // 1. Get current stored language or default to 'en'
+        let currentLang = sessionStorage.getItem('translation_lang') || 'en';
+        
+        // 2. Determine target language
+        let targetLang = (currentLang === 'en') ? 'fr' : 'en';
+
+        // 3. Apply the language change
+        applyLanguage(targetLang);
+    }
+
+    function applyLanguage(lang) {
+        // Find the Google hidden select element
+        const googleSelect = document.querySelector(".goog-te-combo");
+        const btn = document.getElementById('lang-toggle-btn');
+
+        if (googleSelect) {
+            // Change the value and dispatch change event to trigger translation
+            googleSelect.value = lang;
+            googleSelect.dispatchEvent(new Event("change"));
+
+            // Save to session storage
+            sessionStorage.setItem('translation_lang', lang);
+
+            // Update button text to show the OPPOSITE (the one you can click to switch to)
+            if (btn) {
+                btn.innerText = (lang === 'en') ? 'FR' : 'EN';
+            }
+        }
+    }
+
+    function checkSessionAndApply() {
+        // We use an interval because Google Translate takes a moment to inject the select box
+        let attempts = 0;
+        const interval = setInterval(() => {
+            const googleSelect = document.querySelector(".goog-te-combo");
+            if (googleSelect) {
+                clearInterval(interval);
+                
+                // Get saved preference
+                const savedLang = sessionStorage.getItem('translation_lang');
+                const btn = document.getElementById('lang-toggle-btn');
+                
+                // If we have a saved preference of 'fr', apply it.
+                // If it's 'en', we generally don't need to do anything as page loads in EN,
+                // but we must ensure button text is correct.
+                if (savedLang === 'fr') {
+                    applyLanguage('fr');
+                } else {
+                    // Just ensure button says FR (meaning "Click to go to French")
+                    if (btn) btn.innerText = 'FR';
+                }
+            }
+            
+            // Stop trying after 5 seconds to prevent memory leaks if something breaks
+            attempts++;
+            if (attempts > 50) clearInterval(interval);
+        }, 100);
+    }
+</script>
+<style>
+    /* 1. Force Body back to top (Overrides Google's inline style of top: 40px) */
+    body {
+        top: 0 !important;
+        position: static !important;
+    }
+
+    /* 2. Hide the top banner iframe (Targeting the specific class from your code) */
+    iframe.VIpgJd-ZVi9od-ORHb-OEVmcd,
+    iframe.skiptranslate,
+    .goog-te-banner-frame {
+        display: none !important;
+        visibility: hidden !important;
+        height: 0 !important;
+        width: 0 !important;
+    }
+
+    /* 3. Hide the massive tooltip/popup on hover (Targeting ID from your code) */
+    #goog-gt-tt,
+    .VIpgJd-yAWNEb-L7lbkb {
+        display: none !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+    }
+
+    /* 4. Hide the "Original Text" popup */
+    .goog-text-highlight {
+        background: transparent !important;
+        box-shadow: none !important;
+        border: none !important;
+    }
+    
+    /* 5. Hide the Google logo/gadget area */
+    .goog-te-gadget {
+        display: none !important;
+    }
+</style>
 </body>
 </html>
