@@ -14,6 +14,10 @@ from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 from src.services.user.models import VerificationSession, SessionImage, ClientApp
 from src.services.dashboard.models import VerificationReview
 
+import json
+import requests
+import random
+
 
 class LoginView(View):
     """Simple login view for dashboard access."""
@@ -357,7 +361,7 @@ class IncompleteSessionsView(LoginRequiredMixin, View):
         return render(request, self.template_name, context)
 
 
-# views.py
+# ----------------------------- OCR VIEW -----------------------------
 import easyocr
 import json
 from PIL import Image
@@ -602,6 +606,29 @@ class PerformOCRView(LoginRequiredMixin, View):
         return structured_data
     
 
+class TestCreateSessionLink(LoginRequiredMixin, View):
 
+    def get(self, request, *args, **kwargs):
+        BASE_URL = "http://nonabstemiously-stocky-cynthia.ngrok-free.dev"
+        ENDPOINT = "/api/v1/user/initiate-verification/"
+        API_KEY = "sk_test_0fb8OebMdTc8JNyk7HAWpNPTEm7YvMcDZgnfRTKistk"
+        USER_UUID = random.randint(9999, 99999)
 
-    
+        url = f"{BASE_URL}{ENDPOINT}"
+
+        headers = {
+            "X-API-KEY": API_KEY,
+            "Content-Type": "application/json",
+        }
+
+        payload = {
+            "user_uuid": USER_UUID
+        }
+
+        response = requests.post(url, headers=headers, json=payload, timeout=10)
+
+        if response.status_code == 200 or 2001:
+            print(response.json())
+            return JsonResponse({"url": response.json()['data']["verification_url"]})
+
+        return JsonResponse({"error": "failed"}, status=400)

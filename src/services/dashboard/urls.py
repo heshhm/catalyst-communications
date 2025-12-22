@@ -9,6 +9,7 @@ from src.services.dashboard.views import (
     PerformOCRView,
     LoginView,
     LogoutView,
+    TestCreateSessionLink,
 )
 
 urlpatterns = [
@@ -36,4 +37,7 @@ urlpatterns = [
     
     # Applicants list
     path("dashboard/applicants/", ApplicantsListView.as_view(), name="applicants_list"),
+
+    # TEST GET SESSION LINK
+    path("dashboard/test-create-session-link/", TestCreateSessionLink.as_view(), name="test_create_session_link"),
 ]
