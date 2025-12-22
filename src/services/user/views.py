@@ -5,6 +5,7 @@ from django.db import transaction
 from django.shortcuts import render
 from django.core.files.base import ContentFile
 from django.http import JsonResponse
+from django.core.exceptions import ValidationError
 from .models import VerificationSession, SessionImage
 from django.views import View
 
@@ -18,15 +19,38 @@ class VerifySessionView(View):
         # We try to get the session. If not found or invalid, return None
         try:
             return VerificationSession.objects.get(id=token)
-        except (VerificationSession.DoesNotExist, ValueError):
+        except (VerificationSession.DoesNotExist, ValueError, ValidationError):
             return None
 
     def get(self, request, token):
         session = self.get_session(token)
 
         # 1. Invalid Session -> Error Page
-        if not session or session.status in ['APPROVED', 'REJECTED']:
+        if not session:
             return render(request, "user/session_error.html")
+
+        # 1b. Terminal/Pending states -> Status page
+        status_map = {
+            "APPROVED": {
+                "headline": "Verification Approved",
+                "body": "Your identity verification has been approved.",
+                "state": "success",
+            },
+            "REJECTED": {
+                "headline": "Verification Rejected",
+                "body": "We could not verify your identity. Please contact support or try again.",
+                "state": "error",
+            },
+            "COMPLETED_PENDING_MANUAL_VERIFICATION": {
+                "headline": "Verification In Progress",
+                "body": "Your documents have been submitted and are under review.",
+                "state": "warning",
+            },
+        }
+
+        if session.status in status_map:
+            status_info = status_map[session.status]
+            return render(request, "user/session_status.html", status_info)
 
         # 2. Logic: Where is the user in the flow?
         progress = session.progress
