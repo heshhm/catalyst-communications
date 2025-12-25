@@ -48,26 +48,48 @@
         </a>
 
         <!-- BUTTON FOR TEST -->
-        <button onclick="openVerification()"
+        <button id="create-session-btn" onclick="openVerification()"
                 class="flex items-center gap-2 px-3 py-1.5 text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-300 text-sm font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:border-red-300 dark:hover:border-red-600 bg-white dark:bg-slate-800 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg id="create-session-icon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
             </svg>
-            <span>Create Session Link</span>
+            <span id="create-session-text">Create Session Link</span>
         </button>
 
         <script>
-        function openVerification() {
-            fetch("{% url 'test_create_session_link' %}")
-                .then(res => res.json())
-                .then(data => {
-                    if (data.url) {
-                        window.open(data.url, "_blank");
-                    } else {
-                        alert("Failed to create session");
-                    }
-                })
-                .catch(err => console.error(err));
+        async function openVerification() {
+            const btn = document.getElementById('create-session-btn');
+            const icon = document.getElementById('create-session-icon');
+            const text = document.getElementById('create-session-text');
+
+            if (!btn) return;
+            // Save original content
+            if (!btn.dataset.originalHtml) {
+                btn.dataset.originalHtml = btn.innerHTML;
+            }
+
+            // show loader
+            btn.disabled = true;
+            icon.style.display = 'none';
+            text.textContent = 'Creating...';
+
+            try {
+                const res = await fetch("{% url 'test_create_session_link' %}");
+                const data = await res.json();
+                if (data.url) {
+                    window.open(data.url, "_blank");
+                } else {
+                    alert("Failed to create session");
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Network error while creating session');
+            } finally {
+                // restore
+                btn.disabled = false;
+                icon.style.display = '';
+                text.textContent = 'Create Session Link';
+            }
         }
         </script>
 

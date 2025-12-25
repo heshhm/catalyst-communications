@@ -185,4 +185,4 @@ class SessionImage(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"{self.get_category_display()} for {self.session.id}"
+        return f"{self.get_category_display()} for {self.session.id}  - {self.category}"

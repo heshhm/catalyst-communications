@@ -6,6 +6,7 @@ from src.services.dashboard.views import (
     CompleteReviewView,
     ApplicantsListView,
     IncompleteSessionsView,
+    DeleteSessionView,
     PerformOCRView,
     LoginView,
     LogoutView,
@@ -37,6 +38,9 @@ urlpatterns = [
     
     # Applicants list
     path("dashboard/applicants/", ApplicantsListView.as_view(), name="applicants_list"),
+
+    # Delete session (POST)
+    path("dashboard/delete-session/<uuid:session_id>/", DeleteSessionView.as_view(), name="delete_session"),
 
     # TEST GET SESSION LINK
     path("dashboard/test-create-session-link/", TestCreateSessionLink.as_view(), name="test_create_session_link"),

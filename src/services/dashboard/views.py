@@ -361,6 +361,28 @@ class IncompleteSessionsView(LoginRequiredMixin, View):
         return render(request, self.template_name, context)
 
 
+class DeleteSessionView(LoginRequiredMixin, View):
+    """Delete a verification session (POST only)."""
+    login_url = '/auth/login/'
+
+    @method_decorator(require_POST)
+    def post(self, request, session_id, *args, **kwargs):
+        try:
+            client_app = request.user.client_app
+        except ClientApp.DoesNotExist:
+            return JsonResponse({'success': False, 'error': 'No client app'}, status=403)
+
+        session = get_object_or_404(
+            VerificationSession,
+            id=session_id,
+            client=client_app
+        )
+
+        # Delete the session and return JSON for the UI to handle
+        session.delete()
+        return JsonResponse({'success': True})
+
+
 # ----------------------------- OCR VIEW -----------------------------
 import easyocr
 import json
@@ -611,7 +633,7 @@ class TestCreateSessionLink(LoginRequiredMixin, View):
     def get(self, request, *args, **kwargs):
         BASE_URL = "http://nonabstemiously-stocky-cynthia.ngrok-free.dev"
         ENDPOINT = "/api/v1/user/initiate-verification/"
-        API_KEY = "sk_test_0fb8OebMdTc8JNyk7HAWpNPTEm7YvMcDZgnfRTKistk"
+        API_KEY = "sk_test_53D9XHvPydO95i4i7s3d3cETgiEE5AwwQ0QV0S6-wG8"
         USER_UUID = random.randint(9999, 99999)
 
         url = f"{BASE_URL}{ENDPOINT}"

@@ -5,12 +5,11 @@
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
     
-    .font-mrz {
+    .font-mrz-display {
         font-family: 'Share Tech Mono', monospace;
-        letter-spacing: 0.05em;
+        letter-spacing: 0.1em;
     }
     
-    /* Security Guilloche Pattern Effect */
     .security-pattern {
         background-color: #f8fafc;
         background-image: radial-gradient(#e2e8f0 1px, transparent 1px), radial-gradient(#e2e8f0 1px, transparent 1px);
@@ -21,6 +20,16 @@
         background-color: #1e293b;
         background-image: radial-gradient(#334155 1px, transparent 1px), radial-gradient(#334155 1px, transparent 1px);
     }
+
+    /* Warning style for non-qualitative results */
+    .extraction-warning {
+        background-color: #fffbeb !important; /* amber-50 */
+        border-color: #fcd34d !important; /* amber-300 */
+    }
+    .dark .extraction-warning {
+        background-color: rgba(120, 53, 15, 0.1) !important;
+        border-color: rgba(180, 83, 9, 0.3) !important;
+    }
 </style>
 
 <form method="POST" action="{% url 'complete_review' session.id %}" class="w-full max-w-[1600px] mx-auto pb-20">
@@ -28,7 +37,6 @@
 
     <div class="mb-8 border-b border-slate-200 dark:border-slate-700 pb-6">
         <div class="flex flex-wrap items-center justify-between gap-4">
-
             <div class="flex items-center gap-4 min-w-0">
                 <div class="min-w-0">
                     <h1 class="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-3 truncate">
@@ -40,7 +48,7 @@
                     <p class="text-sm text-slate-500 dark:text-slate-400 font-mono mt-1 truncate">Session ID: {{ session.id }} • {{ session.created_at|date:"Y-m-d H:i" }}</p>
                 </div>
             </div>
-
+            
             <div class="flex-shrink-0">
                 {% if session.status == 'COMPLETED_PENDING_MANUAL_VERIFICATION' %}
                     <div class="flex items-center gap-2 px-3 py-1.5 bg-yellow-50 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 border border-yellow-200 dark:border-yellow-800 rounded-full">
@@ -65,7 +73,6 @@
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-8">
 
         <div class="xl:col-span-8 space-y-8">
-
             <section>
                 <div class="flex items-center justify-between mb-4">
                     <h3 class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-2">
@@ -74,6 +81,7 @@
                     </h3>
                     {% if id_card_images %}
                         <button
+                            type="button"
                             onclick="performOCR()"
                             id="ocr-btn"
                             class="h-9 min-w-[160px] flex items-center justify-center gap-2 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold tracking-wide uppercase transition-all shadow-sm active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -89,10 +97,29 @@
                     {% endif %}
                 </div>
 
+                <div id="ocr-low-quality-alert" class="hidden mb-6 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4 flex items-start gap-4">
+                    <div class="flex-shrink-0 p-2 bg-amber-100 dark:bg-amber-900/50 rounded-full">
+                        <svg class="w-6 h-6 text-amber-600 dark:text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h4 class="text-sm font-bold text-amber-800 dark:text-amber-200 uppercase tracking-wide">Manual Review Required</h4>
+                        <p class="text-sm text-amber-700 dark:text-amber-300 mt-1">
+                            Extraction results for <strong>both sides</strong> are non-qualitative (low confidence or sparse data). 
+                        </p>
+                        <p class="text-xs text-amber-600 dark:text-amber-400 mt-2 font-mono">ACTION: Verify data manually from visual evidence. The raw extraction is displayed below.</p>
+                    </div>
+                </div>
+
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
-                    <div class="relative bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden group hover:shadow-md transition-shadow">
-                        <div class="h-1 w-full bg-gradient-to-r from-blue-500 via-indigo-500 to-blue-500"></div>
+                    <div 
+                        id="front-card-container"
+                        class="relative bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 shadow-lg dark:shadow-none overflow-hidden flex flex-col h-full transition-colors duration-300"
+                        data-confidence="{{ id_card_front.ocr_data.confidence|default:0 }}"
+                    >
+                        <div class="h-1.5 w-full bg-gradient-to-r from-blue-600 via-indigo-500 to-blue-600"></div>
                         
                         <div class="bg-slate-50 dark:bg-slate-800/50 px-4 py-3 border-b border-slate-200 dark:border-slate-700 flex justify-between items-center security-pattern">
                             <div class="flex items-center gap-2">
@@ -103,21 +130,28 @@
                             </div>
                             {% if id_card_front.ocr_performed %}
                                 <span class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 px-2 py-1 rounded border border-emerald-100 dark:border-emerald-800">
-                                    <span class="relative flex h-1.5 w-1.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span><span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span></span>
                                     Scanned
                                 </span>
                             {% endif %}
                         </div>
+
+                        <div id="front-warning" class="hidden bg-amber-100 dark:bg-amber-900/40 px-4 py-2 border-b border-amber-200 dark:border-amber-800 flex items-start gap-2">
+                            <svg class="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+                            <div>
+                                <p class="text-[10px] font-bold text-amber-800 dark:text-amber-200 uppercase">Non-Qualitative Result</p>
+                                <p class="text-[10px] text-amber-700 dark:text-amber-300 leading-tight">Low confidence or sparse data. Showing best effort extraction.</p>
+                            </div>
+                        </div>
                     
-                        <div class="p-5">
+                        <div class="p-5 flex-grow flex flex-col">
                             {% if id_card_front.ocr_performed and id_card_front.ocr_data %}
-                                <div class="space-y-4">
-                                    <div class="grid grid-cols-1 gap-y-3">
+                                <div class="space-y-4 flex-grow">
+                                    <div class="grid grid-cols-1 gap-y-3" id="front-data-list">
                                         {% for key, value in id_card_front.ocr_data.items %}
                                             {% if key != 'raw_text' and key != 'confidence' and key != 'card_side' and value %}
-                                                <div class="flex flex-col border-b border-slate-100 dark:border-slate-700/50 pb-2 last:border-0 last:pb-0">
+                                                <div class="extracted-row flex flex-col border-b border-slate-100 dark:border-slate-700/50 pb-2 last:border-0 last:pb-0">
                                                     <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-0.5">{{ key|humanize_key }}</span>
-                                                    <span class="text-sm text-slate-800 dark:text-slate-200 font-mrz">{{ value }}</span>
+                                                    <span class="text-sm text-slate-800 dark:text-slate-200 font-medium">{{ value }}</span>
                                                 </div>
                                             {% endif %}
                                         {% endfor %}
@@ -129,23 +163,28 @@
                                             <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" /></svg>
                                             Raw Extraction
                                         </span>
-                                        <p class="text-xs text-slate-600 dark:text-slate-400 font-mrz break-all leading-relaxed opacity-80">{{ id_card_front.ocr_data.raw_text }}</p>
+                                        <p class="text-xs text-slate-600 dark:text-slate-400 font-mono break-all leading-relaxed opacity-80">{{ id_card_front.ocr_data.raw_text }}</p>
                                     </div>
                                     {% endif %}
                                 </div>
                             {% else %}
-                                <div class="py-10 flex flex-col items-center justify-center text-center opacity-60">
-                                    <div class="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center mb-3">
-                                        <svg class="w-6 h-6 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></svg>
+                                <div class="flex-grow flex flex-col items-center justify-center text-center p-6 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-lg">
+                                    <div class="w-12 h-12 rounded-full bg-slate-50 dark:bg-slate-700/50 flex items-center justify-center mb-3">
+                                        <svg class="w-6 h-6 text-slate-300 dark:text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
                                     </div>
-                                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Awaiting Analysis</p>
+                                    <h4 class="text-sm font-semibold text-slate-600 dark:text-slate-300">No Data Available</h4>
+                                    <p class="text-xs text-slate-400 mt-1 max-w-[200px]">Data will appear here once the extraction process is complete.</p>
                                 </div>
                             {% endif %}
                         </div>
                     </div>
 
-                    <div class="relative bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden group hover:shadow-md transition-shadow">
-                        <div class="h-1 w-full bg-gradient-to-r from-purple-500 via-fuchsia-500 to-purple-500"></div>
+                    <div 
+                        id="back-card-container"
+                        class="relative bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 shadow-lg dark:shadow-none overflow-hidden flex flex-col h-full transition-colors duration-300"
+                        data-confidence="{{ id_card_back.ocr_data.confidence|default:0 }}"
+                    >
+                        <div class="h-1.5 w-full bg-gradient-to-r from-purple-600 via-fuchsia-500 to-purple-600"></div>
                     
                         <div class="bg-slate-50 dark:bg-slate-800/50 px-4 py-3 border-b border-slate-200 dark:border-slate-700 flex justify-between items-center security-pattern">
                             <div class="flex items-center gap-2">
@@ -160,16 +199,24 @@
                                 </span>
                             {% endif %}
                         </div>
+
+                        <div id="back-warning" class="hidden bg-amber-100 dark:bg-amber-900/40 px-4 py-2 border-b border-amber-200 dark:border-amber-800 flex items-start gap-2">
+                            <svg class="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+                            <div>
+                                <p class="text-[10px] font-bold text-amber-800 dark:text-amber-200 uppercase">Non-Qualitative Result</p>
+                                <p class="text-[10px] text-amber-700 dark:text-amber-300 leading-tight">Low confidence or sparse data. Showing best effort extraction.</p>
+                            </div>
+                        </div>
                     
-                        <div class="p-5">
+                        <div class="p-5 flex-grow flex flex-col">
                             {% if id_card_back.ocr_performed and id_card_back.ocr_data %}
-                                <div class="space-y-4">
-                                    <div class="grid grid-cols-1 gap-y-3">
+                                <div class="space-y-4 flex-grow">
+                                    <div class="grid grid-cols-1 gap-y-3" id="back-data-list">
                                         {% for key, value in id_card_back.ocr_data.items %}
                                             {% if key != 'raw_text' and key != 'raw_mrz' and key != 'confidence' and key != 'card_side' and value %}
-                                                <div class="flex flex-col border-b border-slate-100 dark:border-slate-700/50 pb-2 last:border-0 last:pb-0">
+                                                <div class="extracted-row flex flex-col border-b border-slate-100 dark:border-slate-700/50 pb-2 last:border-0 last:pb-0">
                                                     <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-0.5">{{ key|humanize_key }}</span>
-                                                    <span class="text-sm text-slate-800 dark:text-slate-200 font-mrz">{{ value }}</span>
+                                                    <span class="text-sm text-slate-800 dark:text-slate-200 font-medium">{{ value }}</span>
                                                 </div>
                                             {% endif %}
                                         {% endfor %}
@@ -183,17 +230,18 @@
                                                 <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
                                                 Machine Readable Zone
                                             </span>
-                                            <pre class="font-mrz text-xs text-emerald-400 tracking-[0.1em] leading-6 whitespace-pre">{{ id_card_back.ocr_data.raw_mrz }}</pre>
+                                            <pre class="font-mrz-display text-xs text-emerald-400 leading-6 whitespace-pre">{{ id_card_back.ocr_data.raw_mrz }}</pre>
                                         </div>
                                     </div>
                                     {% endif %}
                                 </div>
                             {% else %}
-                                <div class="py-10 flex flex-col items-center justify-center text-center opacity-60">
-                                    <div class="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center mb-3">
-                                        <svg class="w-6 h-6 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 14.5v.01M12 18.5v.01M12 22.5v.01M8 22.5v.01M16 22.5v.01M4 22.5v.01M20 22.5v.01M4 18.5v.01M20 18.5v.01M4 14.5v.01M20 14.5v.01M8 18.5v.01M16 18.5v.01M8 14.5v.01M16 14.5v.01" /></svg>
+                                <div class="flex-grow flex flex-col items-center justify-center text-center p-6 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-lg">
+                                    <div class="w-12 h-12 rounded-full bg-slate-50 dark:bg-slate-700/50 flex items-center justify-center mb-3">
+                                        <svg class="w-6 h-6 text-slate-300 dark:text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 14.5v.01M12 18.5v.01M12 22.5v.01M8 22.5v.01M16 22.5v.01M4 22.5v.01M20 22.5v.01M4 18.5v.01M20 18.5v.01M4 14.5v.01M20 14.5v.01M8 18.5v.01M16 18.5v.01M8 14.5v.01M16 14.5v.01" /></svg>
                                     </div>
-                                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Awaiting Analysis</p>
+                                    <h4 class="text-sm font-semibold text-slate-600 dark:text-slate-300">No Data Available</h4>
+                                    <p class="text-xs text-slate-400 mt-1 max-w-[200px]">Data will appear here once the extraction process is complete.</p>
                                 </div>
                             {% endif %}
                         </div>
@@ -210,7 +258,7 @@
                     Visual Evidence
                 </h3>
 
-                <div class="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm">
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-lg dark:shadow-none">
                     {% if id_card_images or face_images %}
                     <div class="grid grid-cols-3 gap-3">
                         {% for img in id_card_images %}
@@ -478,6 +526,45 @@
                 rejectionSelect.value = "";
             }
         });
+    });
+
+    // --- Qualitative Check Logic ---
+    document.addEventListener("DOMContentLoaded", function() {
+        // Function to check qualitative state for a specific side
+        function checkQuality(containerId, listId, warningId) {
+            const container = document.getElementById(containerId);
+            const list = document.getElementById(listId);
+            const warning = document.getElementById(warningId);
+            
+            if (!container || !list) return false; // Element doesn't exist (e.g. OCR not run)
+
+            // 1. Get Confidence Score (passed via data attribute)
+            const confidence = parseFloat(container.getAttribute('data-confidence')) || 0;
+            
+            // 2. Count actual key-value pairs (excluding raw text etc)
+            const rowCount = list.querySelectorAll('.extracted-row').length;
+
+            // CRITERIA:
+            // "If there 2 or less than 2 key value pairs" OR "Confidence < 0.50"
+            const isNonQualitative = (rowCount <= 2) || (confidence < 0.50);
+
+            if (isNonQualitative) {
+                // Apply Warning Styling
+                warning.classList.remove('hidden');
+                container.classList.add('extraction-warning');
+                return true; // Returns true = failed quality check
+            }
+            return false; // Returns false = passed quality check
+        }
+
+        const frontFailed = checkQuality('front-card-container', 'front-data-list', 'front-warning');
+        const backFailed = checkQuality('back-card-container', 'back-data-list', 'back-warning');
+
+        // Global Alert if BOTH failed
+        if (frontFailed && backFailed) {
+            const globalAlert = document.getElementById('ocr-low-quality-alert');
+            if (globalAlert) globalAlert.classList.remove('hidden');
+        }
     });
 </script>
 {% endblock %}

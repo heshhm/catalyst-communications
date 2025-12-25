@@ -1,0 +1,79 @@
+<div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center">
+    <div class="absolute inset-0 bg-black/40" onclick="closeDeleteModal()"></div>
+    <div class="relative bg-white dark:bg-slate-800 rounded-lg shadow-lg w-full max-w-md mx-4">
+        <div class="p-4">
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Delete Session</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-2">Are you sure you want to delete this session?</p>
+            <p class="text-sm text-slate-700 dark:text-slate-300 mt-3"><strong id="delete-session-label"></strong></p>
+            <input type="hidden" id="delete-session-id" value="">
+        </div>
+        <div class="px-4 py-3 bg-slate-50 dark:bg-slate-900/30 flex justify-end gap-2 rounded-b-lg">
+            <button onclick="closeDeleteModal()" class="px-3 py-1.5 rounded-lg text-sm bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-600">Cancel</button>
+            <button id="confirm-delete-btn" onclick="confirmDelete()" class="px-3 py-1.5 rounded-lg text-sm bg-red-600 text-white">Delete</button>
+        </div>
+    </div>
+</div>
+
+<script>
+function openDeleteModal(id, label) {
+    document.getElementById('delete-session-id').value = id;
+    document.getElementById('delete-session-label').textContent = label || id;
+    const modal = document.getElementById('delete-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+}
+
+function closeDeleteModal() {
+    const modal = document.getElementById('delete-modal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+async function confirmDelete() {
+    const btn = document.getElementById('confirm-delete-btn');
+    const id = document.getElementById('delete-session-id').value;
+    if (!id) return;
+    btn.disabled = true;
+    btn.textContent = 'Deleting...';
+
+    try {
+        const url = `/dashboard/delete-session/${id}/`;
+        const res = await fetch(url, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken'),
+                'Accept': 'application/json'
+            }
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+            // refresh page to update list
+            location.reload();
+        } else {
+            alert(data.error || 'Failed to delete session');
+            btn.disabled = false;
+            btn.textContent = 'Delete';
+        }
+    } catch (err) {
+        console.error(err);
+        alert('Network error while deleting session');
+        btn.disabled = false;
+        btn.textContent = 'Delete';
+    }
+}
+</script>
