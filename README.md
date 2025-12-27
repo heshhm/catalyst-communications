@@ -6,14 +6,14 @@ KYC - VERIFICATION (SYSTEM UNDER DEVELOPMENT @ hesham-04)
 
 
 git clone https://github.com/hesham-04/kyc-verification
-cd NetSuiteErp
+cd kyc-verification
 
 python -m venv venv
 source venv/bin/activate  # On Windows: venv\Scripts\activate
 
 pip install -r requirements.txt
 
-python manage.py makemigrations 
+python manage.py makemigrations user dashboard
 python manage.py migrate
 
 python manage.py createsuperuser
