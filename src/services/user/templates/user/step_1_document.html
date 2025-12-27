@@ -7,7 +7,8 @@
     <div class="space-y-4 mb-6 text-center">
         <h2 class="text-xl font-bold text-slate-800">Confirm your document</h2>
         <p class="text-sm text-slate-500 leading-relaxed px-4">
-            Document identification performed using real-time AI detection on your device. No data is sent, shared, or stored.
+            Document identification performed using real-time AI detection on your device. No data is sent, shared, or
+            stored.
         </p>
     </div>
 
@@ -16,29 +17,40 @@
 
         <div class="space-y-4 relative pl-4 border-l-2 border-slate-200 ml-2">
             <div class="relative">
-                <div class="absolute -left-[21px] top-0 w-4 h-4 rounded-full bg-white border-2 border-slate-300 flex items-center justify-center text-[10px] font-bold text-slate-500">1</div>
+                <div
+                    class="absolute -left-[21px] top-0 w-4 h-4 rounded-full bg-white border-2 border-slate-300 flex items-center justify-center text-[10px] font-bold text-slate-500">
+                    1</div>
                 <p class="text-xs text-slate-600 mb-2">The document must be clear and legible.</p>
-                <div class="w-full bg-slate-100 rounded border border-cyan-200 flex items-center justify-center overflow-hidden aspect-[3/2]">
-                    <img src="{% static 'media/id_card_fron.png' %}" alt="Document capture example" class="w-full h-full object-contain p-2">
+                <div
+                    class="w-full bg-slate-100 rounded border border-cyan-200 flex items-center justify-center overflow-hidden aspect-[3/2]">
+                    <img src="{% static 'media/id_card_fron.png' %}" alt="Document capture example"
+                        class="w-full h-full object-contain p-2">
                 </div>
             </div>
 
             <div class="relative">
-                <div class="absolute -left-[21px] top-0 w-4 h-4 rounded-full bg-white border-2 border-slate-300 flex items-center justify-center text-[10px] font-bold text-slate-500">2</div>
+                <div
+                    class="absolute -left-[21px] top-0 w-4 h-4 rounded-full bg-white border-2 border-slate-300 flex items-center justify-center text-[10px] font-bold text-slate-500">
+                    2</div>
                 <p class="text-xs text-slate-600 mb-2">Center the document in the rectangle.</p>
-                <div class="w-full bg-slate-100 rounded border border-cyan-200 flex items-center justify-center overflow-hidden aspect-[3/2]">
-                    <img src="{% static 'media/id_card_back.png' %}" alt="Document centered example" class="w-full h-full object-contain p-2">
+                <div
+                    class="w-full bg-slate-100 rounded border border-cyan-200 flex items-center justify-center overflow-hidden aspect-[3/2]">
+                    <img src="{% static 'media/id_card_back.png' %}" alt="Document centered example"
+                        class="w-full h-full object-contain p-2">
                 </div>
             </div>
-             <div class="relative">
-                <div class="absolute -left-[21px] top-0 w-4 h-4 rounded-full bg-white border-2 border-slate-300 flex items-center justify-center text-[10px] font-bold text-slate-500">3</div>
+            <div class="relative">
+                <div
+                    class="absolute -left-[21px] top-0 w-4 h-4 rounded-full bg-white border-2 border-slate-300 flex items-center justify-center text-[10px] font-bold text-slate-500">
+                    3</div>
                 <p class="text-xs text-slate-600">Remember to follow the instructions on the screen.</p>
             </div>
         </div>
     </div>
 
     <div class="mt-auto pt-4">
-        <button onclick="goToCaptureView()" class="w-full bg-white border-2 border-blue-600 text-blue-600 font-bold py-3.5 rounded text-sm uppercase hover:bg-blue-50 transition-colors">
+        <button onclick="goToCaptureView()"
+            class="w-full bg-white border-2 border-blue-600 text-blue-600 font-bold py-3.5 rounded text-sm uppercase hover:bg-blue-50 transition-colors">
             Proceed with verification
         </button>
     </div>
@@ -50,21 +62,51 @@
 
         <div>
             <label class="block text-sm font-bold text-slate-700 mb-2">Front of the document</label>
-            <div id="slot-front" class="relative w-full aspect-[3/2] bg-gray-200 rounded-lg border-2 border-gray-300 flex flex-col items-center justify-center overflow-hidden">
+            <div id="slot-front"
+                class="relative w-full aspect-[3/2] bg-gray-200 rounded-lg border-2 border-gray-300 flex flex-col items-center justify-center overflow-hidden">
+                <!-- Hidden file input -->
+                <input type="file" id="file-front" accept="image/*" onchange="handleFileUpload('front', this)"
+                    class="hidden">
 
-                <button onclick="startCameraFlow('front')" id="btn-front-empty" class="absolute inset-0 w-full h-full flex items-center justify-center hover:bg-gray-300 transition-colors">
-                    <div class="w-12 h-12 bg-slate-800 rounded-lg flex items-center justify-center">
-                        <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                <!-- Empty state with camera + upload options -->
+                <div id="btn-front-empty" class="absolute inset-0 w-full h-full flex items-center justify-center">
+                    <!-- Mobile: single camera button -->
+                    <button onclick="startCameraFlow('front')"
+                        class="md:hidden w-14 h-14 bg-slate-800 rounded-xl flex items-center justify-center hover:bg-slate-700 transition-colors shadow-lg">
+                        <svg class="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                         </svg>
+                    </button>
+                    <!-- Desktop: side by side with divider -->
+                    <div class="hidden md:flex items-center gap-4">
+                        <button onclick="startCameraFlow('front')"
+                            class="flex items-center gap-2 px-5 py-3 bg-slate-800 rounded-lg text-white text-sm font-medium hover:bg-slate-700 transition-colors shadow-md">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                            </svg>
+                            Take photo
+                        </button>
+                        <span class="text-slate-400 text-sm">or</span>
+                        <button onclick="document.getElementById('file-front').click()"
+                            class="flex items-center gap-2 px-5 py-3 bg-white border-2 border-slate-300 rounded-lg text-sm text-slate-700 font-medium hover:bg-slate-50 hover:border-slate-400 transition-colors shadow-sm">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                            </svg>
+                            Upload file
+                        </button>
                     </div>
-                </button>
+                </div>
 
                 <div id="ui-front-filled" class="hidden absolute inset-0 w-full h-full bg-slate-100">
                     <img id="img-front-preview" src="" class="w-full h-full object-contain">
-                    <button onclick="deleteImage('front')" class="absolute top-2 right-2 p-2 bg-white rounded-full shadow-md text-slate-600 hover:text-red-500">
+                    <button onclick="deleteImage('front')"
+                        class="absolute top-2 right-2 p-2 bg-white rounded-full shadow-md text-slate-600 hover:text-red-500">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                         </svg>
                     </button>
                     <div class="absolute bottom-2 right-2 bg-green-500 rounded-full p-1">
@@ -78,25 +120,55 @@
 
         <div>
             <label class="block text-sm font-bold text-slate-700 mb-2">Back of the document</label>
-            <div id="slot-back" class="relative w-full aspect-[3/2] bg-gray-200 rounded-lg border-2 border-gray-300 flex flex-col items-center justify-center overflow-hidden">
+            <div id="slot-back"
+                class="relative w-full aspect-[3/2] bg-gray-200 rounded-lg border-2 border-gray-300 flex flex-col items-center justify-center overflow-hidden">
+                <!-- Hidden file input -->
+                <input type="file" id="file-back" accept="image/*" onchange="handleFileUpload('back', this)"
+                    class="hidden">
 
-                <button onclick="startCameraFlow('back')" id="btn-back-empty" class="absolute inset-0 w-full h-full flex items-center justify-center hover:bg-gray-300 transition-colors">
-                    <div class="w-12 h-12 bg-slate-800 rounded-lg flex items-center justify-center">
-                        <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                <!-- Empty state with camera + upload options -->
+                <div id="btn-back-empty" class="absolute inset-0 w-full h-full flex items-center justify-center">
+                    <!-- Mobile: single camera button -->
+                    <button onclick="startCameraFlow('back')"
+                        class="md:hidden w-14 h-14 bg-slate-800 rounded-xl flex items-center justify-center hover:bg-slate-700 transition-colors shadow-lg">
+                        <svg class="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                         </svg>
+                    </button>
+                    <!-- Desktop: side by side with divider -->
+                    <div class="hidden md:flex items-center gap-4">
+                        <button onclick="startCameraFlow('back')"
+                            class="flex items-center gap-2 px-5 py-3 bg-slate-800 rounded-lg text-white text-sm font-medium hover:bg-slate-700 transition-colors shadow-md">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                            </svg>
+                            Take photo
+                        </button>
+                        <span class="text-slate-400 text-sm">or</span>
+                        <button onclick="document.getElementById('file-back').click()"
+                            class="flex items-center gap-2 px-5 py-3 bg-white border-2 border-slate-300 rounded-lg text-sm text-slate-700 font-medium hover:bg-slate-50 hover:border-slate-400 transition-colors shadow-sm">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                            </svg>
+                            Upload file
+                        </button>
                     </div>
-                </button>
+                </div>
 
                 <div id="ui-back-filled" class="hidden absolute inset-0 w-full h-full bg-slate-100">
                     <img id="img-back-preview" src="" class="w-full h-full object-contain">
-                    <button onclick="deleteImage('back')" class="absolute top-2 right-2 p-2 bg-white rounded-full shadow-md text-slate-600 hover:text-red-500">
+                    <button onclick="deleteImage('back')"
+                        class="absolute top-2 right-2 p-2 bg-white rounded-full shadow-md text-slate-600 hover:text-red-500">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                         </svg>
                     </button>
                     <div class="absolute bottom-2 right-2 bg-green-500 rounded-full p-1">
-                         <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
                         </svg>
                     </div>
@@ -106,9 +178,11 @@
 
         <div class="bg-blue-50 p-4 rounded-md border border-blue-100">
             <label class="flex items-start gap-3 cursor-pointer">
-                <input type="checkbox" id="consent-checkbox" onchange="checkSubmissionStatus()" class="mt-1 w-5 h-5 text-blue-600 rounded border-gray-300 focus:ring-blue-500 flex-shrink-0">
+                <input type="checkbox" id="consent-checkbox" onchange="checkSubmissionStatus()"
+                    class="mt-1 w-5 h-5 text-blue-600 rounded border-gray-300 focus:ring-blue-500 flex-shrink-0">
                 <span class="text-[10px] text-slate-600 leading-tight">
-                    As a legally authorized person, I explicitly consent to the processing of my biometric data for compliance purposes.
+                    As a legally authorized person, I explicitly consent to the processing of my biometric data for
+                    compliance purposes.
                 </span>
             </label>
         </div>
@@ -123,7 +197,8 @@
     </div>
 
     <div class="mt-6 pt-4 border-t border-slate-100">
-        <button id="btn-submit" onclick="submitDocuments()" disabled class="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 disabled:cursor-not-allowed text-white font-bold py-4 rounded text-sm uppercase shadow-sm transition-all">
+        <button id="btn-submit" onclick="submitDocuments()" disabled
+            class="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 disabled:cursor-not-allowed text-white font-bold py-4 rounded text-sm uppercase shadow-sm transition-all">
             Continue
         </button>
     </div>
@@ -131,27 +206,35 @@
 
 <div id="camera-modal" class="fixed inset-0 z-[99999] bg-black w-full hidden flex-col overflow-hidden touch-none">
     <video id="webcam-video" autoplay playsinline muted class="absolute inset-0 w-full h-full object-cover z-0"></video>
-    <div class="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
-        <div class="w-[85%] aspect-[1.586/1] border-2 border-white/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.85)]"></div>
+    <div class="absolute inset-0 z-10 flex items-center justify-center pointer-events-none p-4 sm:p-6 md:p-8">
+        <div
+            class="w-full max-w-[320px] sm:max-w-[420px] md:max-w-[520px] lg:max-w-[600px] aspect-[1.586/1] border-2 border-white/80 rounded-lg shadow-[0_0_0_9999px_rgba(0,0,0,0.85)]">
+        </div>
     </div>
     <div class="absolute inset-0 z-20 flex flex-col justify-between p-6">
         <div class="flex justify-end">
-             <button onclick="closeCamera()" class="p-2 bg-black/50 rounded-full text-white">
-                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+            <button onclick="closeCamera()" class="p-2 bg-black/50 rounded-full text-white">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
             </button>
         </div>
         <div class="flex justify-center pb-8">
-            <button onclick="takePhoto()" class="w-16 h-16 rounded-full border-4 border-white flex items-center justify-center bg-white/20 active:bg-white/50 transition-colors"></button>
+            <button onclick="takePhoto()"
+                class="w-16 h-16 rounded-full border-4 border-white flex items-center justify-center bg-white/20 active:bg-white/50 transition-colors"></button>
         </div>
     </div>
 </div>
 
-<div id="legal-modal" class="fixed inset-0 z-[100000] hidden flex-col items-center justify-center bg-black/60 backdrop-blur-sm p-4 transition-opacity duration-200">
-    <div class="bg-white w-full max-w-sm max-h-[85vh] rounded-xl shadow-2xl flex flex-col relative overflow-hidden animate-[scaleIn_0.2s_ease-out]">
+<div id="legal-modal"
+    class="fixed inset-0 z-[100000] hidden flex-col items-center justify-center bg-black/60 backdrop-blur-sm p-4 transition-opacity duration-200">
+    <div
+        class="bg-white w-full max-w-sm max-h-[85vh] rounded-xl shadow-2xl flex flex-col relative overflow-hidden animate-[scaleIn_0.2s_ease-out]">
 
         <div class="bg-white px-5 py-4 border-b border-gray-100 flex items-center justify-center shrink-0 relative">
             <h3 id="modal-title" class="text-slate-800 font-bold text-lg text-center">Conditions of Use</h3>
-            <button onclick="closeLegalModal()" class="absolute right-4 top-1/2 -translate-y-1/2 bg-blue-100 hover:bg-blue-200 text-blue-600 rounded-full p-1 transition-colors">
+            <button onclick="closeLegalModal()"
+                class="absolute right-4 top-1/2 -translate-y-1/2 bg-blue-100 hover:bg-blue-200 text-blue-600 rounded-full p-1 transition-colors">
                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                 </svg>
@@ -160,7 +243,7 @@
 
         <div class="overflow-y-auto p-5">
             <div id="modal-content" class="text-xs text-slate-500 leading-relaxed text-justify space-y-3">
-                </div>
+            </div>
         </div>
 
         <div class="h-6 bg-gradient-to-t from-white to-transparent shrink-0"></div>
@@ -170,8 +253,15 @@
 <canvas id="capture-canvas" class="hidden"></canvas>
 <style>
     @keyframes scaleIn {
-        from { transform: scale(0.95); opacity: 0; }
-        to { transform: scale(1); opacity: 1; }
+        from {
+            transform: scale(0.95);
+            opacity: 0;
+        }
+
+        to {
+            transform: scale(1);
+            opacity: 1;
+        }
     }
 </style>
 
@@ -192,7 +282,7 @@
     let images = { front: null, back: null };
     const selectedDocType = 'National ID';
 
-    document.addEventListener("DOMContentLoaded", function() {
+    document.addEventListener("DOMContentLoaded", function () {
         portalModalsToBody(cameraModal);
         // Move legal modal to body too to ensure it overlays everything
         document.body.appendChild(legalModal);
@@ -258,6 +348,38 @@
     function closeLegalModal() {
         legalModal.classList.add('hidden');
         legalModal.classList.remove('flex');
+    }
+
+    // --- File Upload Logic ---
+    function handleFileUpload(side, input) {
+        const file = input.files[0];
+        if (!file) return;
+
+        // Validate file type
+        if (!file.type.startsWith('image/')) {
+            alert('Please select an image file.');
+            input.value = '';
+            return;
+        }
+
+        // Validate file size (max 10MB)
+        if (file.size > 10 * 1024 * 1024) {
+            alert('File size must be less than 10MB.');
+            input.value = '';
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onloadend = () => {
+            images[side] = reader.result;
+            saveState();
+            updateSlotUI(side);
+            checkSubmissionStatus();
+        };
+        reader.readAsDataURL(file);
+
+        // Reset input so same file can be re-selected
+        input.value = '';
     }
 
     // --- Camera Logic ---
@@ -353,22 +475,22 @@
             headers: { 'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').content },
             body: formData
         })
-        .then(r => r.json())
-        .then(data => {
-            if (data.status === 'success') {
-                clearAllSessionData();
-                window.location.reload();
-            } else {
-                alert('Upload failed.');
+            .then(r => r.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    clearAllSessionData();
+                    window.location.reload();
+                } else {
+                    alert('Upload failed.');
+                    btnSubmit.innerHTML = 'CONTINUE';
+                    btnSubmit.disabled = false;
+                }
+            })
+            .catch(e => {
+                alert('Error.');
                 btnSubmit.innerHTML = 'CONTINUE';
                 btnSubmit.disabled = false;
-            }
-        })
-        .catch(e => {
-            alert('Error.');
-            btnSubmit.innerHTML = 'CONTINUE';
-            btnSubmit.disabled = false;
-        });
+            });
     }
 </script>
 {% endblock %}

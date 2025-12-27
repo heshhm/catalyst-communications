@@ -26,3 +26,8 @@ python manage.py runserver
 Migrations: find . -path "./.venv" -prune -o -type d -name "migrations" -exec git rm -r --cached {} +
 ```
 
+```newfather
+python manage.py makemessages -l fr --ignore=requirements.txt
+python manage.py compilemessages
+
+```

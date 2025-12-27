@@ -7,12 +7,15 @@
     <div class="text-center mb-6 space-y-2">
         <h2 class="text-lg font-bold text-slate-900">Confirm your identity in seconds</h2>
         <p class="text-xs text-slate-500 leading-relaxed px-4">
-            Individual identification performed using real-time AI detection on your device. No data is sent, shared, or stored.
+            Individual identification performed using real-time AI detection on your device. No data is sent, shared, or
+            stored.
         </p>
     </div>
 
-    <div class="w-full aspect-[4/3] bg-black rounded-lg flex items-center justify-center mb-6 relative overflow-hidden shadow">
-        <video class="w-full h-full object-cover" autoplay muted loop playsinline controls poster="{% static 'media/istockphoto-612650934-612x612.jpg' %}">
+    <div
+        class="w-full aspect-[4/3] bg-black rounded-lg flex items-center justify-center mb-6 relative overflow-hidden shadow">
+        <video class="w-full h-full object-cover" autoplay muted loop playsinline controls
+            poster="{% static 'media/istockphoto-612650934-612x612.jpg' %}">
             <source src="{% static 'media/disclaimer4@2x.mp4' %}" type="video/mp4">
             Your browser does not support the video tag.
         </video>
@@ -23,7 +26,8 @@
         <div class="flex items-start gap-3">
             <div class="shrink-0 mt-0.5">
                 <svg class="w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
             </div>
             <p class="text-xs text-slate-600 leading-tight">
@@ -33,7 +37,8 @@
         <div class="flex items-start gap-3">
             <div class="shrink-0 mt-0.5">
                 <svg class="w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
                 </svg>
             </div>
             <p class="text-xs text-slate-600 leading-tight">
@@ -45,13 +50,16 @@
     <div class="bg-gray-50 p-3 rounded border border-gray-100 mb-2">
         <label class="flex items-start gap-3 cursor-pointer group">
             <div class="relative flex items-center justify-center shrink-0 mt-0.5">
-                <input type="checkbox" id="consent-checkbox" onchange="toggleConsent()" class="peer appearance-none w-5 h-5 border-2 border-slate-300 rounded checked:bg-green-500 checked:border-green-500 transition-colors">
-                <svg class="absolute w-3.5 h-3.5 text-white opacity-0 peer-checked:opacity-100 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                <input type="checkbox" id="consent-checkbox" onchange="toggleConsent()"
+                    class="peer appearance-none w-5 h-5 border-2 border-slate-300 rounded checked:bg-green-500 checked:border-green-500 transition-colors">
+                <svg class="absolute w-3.5 h-3.5 text-white opacity-0 peer-checked:opacity-100 pointer-events-none"
+                    fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                 </svg>
             </div>
             <span class="text-[10px] text-slate-600 leading-tight">
-                As a legally authorized person, I explicitly consent to the processing of my biometric data for compliance purposes.
+                As a legally authorized person, I explicitly consent to the processing of my biometric data for
+                compliance purposes.
             </span>
         </label>
     </div>
@@ -64,7 +72,8 @@
     </p>
 
     <div class="mt-auto">
-        <button id="btn-start" onclick="startSelfieCamera()" disabled class="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 disabled:cursor-not-allowed text-white font-bold py-3.5 rounded text-sm uppercase shadow-sm transition-all">
+        <button id="btn-start" onclick="startSelfieCamera()" disabled
+            class="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 disabled:cursor-not-allowed text-white font-bold py-3.5 rounded text-sm uppercase shadow-sm transition-all">
             Continue
         </button>
     </div>
@@ -74,15 +83,18 @@
     <div class="relative flex-1 bg-slate-100 rounded-lg overflow-hidden mb-6 border border-slate-200">
         <img id="img-preview" src="" class="w-full h-full object-cover">
 
-        <button onclick="startSelfieCamera()" class="absolute top-4 right-4 p-2 bg-white/80 rounded-full text-slate-700 hover:text-blue-600 shadow-sm backdrop-blur-sm">
+        <button onclick="startSelfieCamera()"
+            class="absolute top-4 right-4 p-2 bg-white/80 rounded-full text-slate-700 hover:text-blue-600 shadow-sm backdrop-blur-sm">
             <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
         </button>
     </div>
 
     <div class="mt-auto">
-        <button id="btn-submit" onclick="submitSelfie()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded text-sm uppercase shadow-sm transition-all">
+        <button id="btn-submit" onclick="submitSelfie()"
+            class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded text-sm uppercase shadow-sm transition-all">
             Continue
         </button>
     </div>
@@ -92,14 +104,16 @@
     <div class="w-full max-w-xs bg-white rounded-lg p-8 text-center space-y-6">
         <div class="w-16 h-16 mx-auto text-orange-400">
             <svg class="w-full h-full animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
         </div>
 
         <h2 class="text-xl font-medium text-orange-400">Identity being verified...</h2>
 
         <div class="pt-8 w-full">
-            <button onclick="finishSession()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded text-sm uppercase shadow-sm">
+            <button onclick="finishSession()"
+                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded text-sm uppercase shadow-sm">
                 Close
             </button>
         </div>
@@ -107,39 +121,73 @@
 </div>
 
 <div id="camera-modal" class="fixed inset-0 z-[99999] bg-black w-full hidden flex-col overflow-hidden touch-none">
-    <video id="webcam-video" autoplay playsinline muted class="absolute inset-0 w-full h-full object-cover z-0 transform -scale-x-100"></video>
+    <video id="webcam-video" autoplay playsinline muted
+        class="absolute inset-0 w-full h-full object-cover z-0 transform -scale-x-100"></video>
 
     <div class="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
+        <!-- Responsive Face Oval Guide -->
         <div class="relative w-full h-full flex items-center justify-center">
-             <svg class="absolute inset-0 w-full h-full text-black/50" fill="currentColor" viewBox="0 0 100 100" preserveAspectRatio="none">
-                 <mask id="oval-mask">
-                     <rect x="0" y="0" width="100%" height="100%" fill="white" />
-                     <ellipse cx="50%" cy="45%" rx="40%" ry="28%" fill="black" />
-                 </mask>
-                 <rect x="0" y="0" width="100%" height="100%" mask="url(#oval-mask)" />
-                 <ellipse cx="50%" cy="45%" rx="40%" ry="28%" fill="none" stroke="black" stroke-width="2" vector-effect="non-scaling-stroke" />
-             </svg>
+            <!-- Dark overlay with transparent oval cutout -->
+            <div class="absolute inset-0 face-guide-overlay"></div>
+            <!-- Oval border -->
+            <div class="w-[240px] h-[300px] sm:w-[260px] sm:h-[340px] md:w-[300px] md:h-[390px] lg:w-[340px] lg:h-[440px] 
+                        -mt-[10%] border-2 border-white/80 rounded-[50%]"></div>
         </div>
     </div>
+    <style>
+        .face-guide-overlay {
+            background: rgba(0, 0, 0, 0.7);
+            -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Crect fill='white' width='100' height='100'/%3E%3Cellipse cx='50' cy='45' rx='24' ry='30' fill='black'/%3E%3C/svg%3E") center/100% 100%;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Crect fill='white' width='100' height='100'/%3E%3Cellipse cx='50' cy='45' rx='24' ry='30' fill='black'/%3E%3C/svg%3E") center/100% 100%;
+        }
+
+        @media (min-width: 640px) {
+            .face-guide-overlay {
+                -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Crect fill='white' width='100' height='100'/%3E%3Cellipse cx='50' cy='45' rx='18' ry='24' fill='black'/%3E%3C/svg%3E") center/100% 100%;
+                mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Crect fill='white' width='100' height='100'/%3E%3Cellipse cx='50' cy='45' rx='18' ry='24' fill='black'/%3E%3C/svg%3E") center/100% 100%;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .face-guide-overlay {
+                -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Crect fill='white' width='100' height='100'/%3E%3Cellipse cx='50' cy='45' rx='15' ry='20' fill='black'/%3E%3C/svg%3E") center/100% 100%;
+                mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Crect fill='white' width='100' height='100'/%3E%3Cellipse cx='50' cy='45' rx='15' ry='20' fill='black'/%3E%3C/svg%3E") center/100% 100%;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .face-guide-overlay {
+                -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Crect fill='white' width='100' height='100'/%3E%3Cellipse cx='50' cy='45' rx='12' ry='17' fill='black'/%3E%3C/svg%3E") center/100% 100%;
+                mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Crect fill='white' width='100' height='100'/%3E%3Cellipse cx='50' cy='45' rx='12' ry='17' fill='black'/%3E%3C/svg%3E") center/100% 100%;
+            }
+        }
+    </style>
 
     <div class="absolute inset-0 z-20 flex flex-col justify-between p-6">
         <div class="flex justify-end">
-             <button onclick="closeCamera()" class="p-2 bg-black/50 rounded-full text-white backdrop-blur-md">
-                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+            <button onclick="closeCamera()" class="p-2 bg-black/50 rounded-full text-white backdrop-blur-md">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
             </button>
         </div>
         <div class="flex justify-center pb-8">
-            <button onclick="takePhoto()" class="w-20 h-20 rounded-full border-4 border-white flex items-center justify-center bg-white/20 active:bg-white/50 transition-colors shadow-lg"></button>
+            <button onclick="takePhoto()"
+                class="w-20 h-20 rounded-full border-4 border-white flex items-center justify-center bg-white/20 active:bg-white/50 transition-colors shadow-lg"></button>
         </div>
     </div>
 </div>
 
-<div id="legal-modal" class="fixed inset-0 z-[100000] hidden flex-col items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+<div id="legal-modal"
+    class="fixed inset-0 z-[100000] hidden flex-col items-center justify-center bg-black/60 backdrop-blur-sm p-4">
     <div class="bg-white w-full max-w-sm max-h-[85vh] rounded-xl shadow-2xl flex flex-col relative overflow-hidden">
         <div class="bg-white px-5 py-4 border-b border-gray-100 flex items-center justify-center shrink-0 relative">
             <h3 id="modal-title" class="text-slate-800 font-bold text-lg text-center">Conditions of Use</h3>
-            <button onclick="closeLegalModal()" class="absolute right-4 top-1/2 -translate-y-1/2 bg-blue-100 hover:bg-blue-200 text-blue-600 rounded-full p-1">
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+            <button onclick="closeLegalModal()"
+                class="absolute right-4 top-1/2 -translate-y-1/2 bg-blue-100 hover:bg-blue-200 text-blue-600 rounded-full p-1">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
             </button>
         </div>
         <div class="overflow-y-auto p-5">
@@ -165,7 +213,7 @@
     let stream = null;
     let selfieImage = null;
 
-    document.addEventListener("DOMContentLoaded", function() {
+    document.addEventListener("DOMContentLoaded", function () {
         portalModalsToBody(cameraModal);
         document.body.appendChild(legalModal);
         tryRestoreState();
@@ -271,28 +319,28 @@
             headers: { 'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').content },
             body: formData
         })
-        .then(r => r.json())
-        .then(data => {
-            if (data.status === 'success') {
-                // 1. Wipe sensitive image data (this removes all kyc_ keys)
-                clearAllSessionData();
+            .then(r => r.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    // 1. Wipe sensitive image data (this removes all kyc_ keys)
+                    clearAllSessionData();
 
-                // 2. Set persistent flag for this session to remember we are done.
-                // We do this AFTER clearing, so it sticks.
-                sessionStorage.setItem(getStorageKey('step_status'), 'submitted');
+                    // 2. Set persistent flag for this session to remember we are done.
+                    // We do this AFTER clearing, so it sticks.
+                    sessionStorage.setItem(getStorageKey('step_status'), 'submitted');
 
-                showSuccessUI();
-            } else {
-                alert('Upload failed.');
+                    showSuccessUI();
+                } else {
+                    alert('Upload failed.');
+                    btnSubmit.innerHTML = 'CONTINUE';
+                    btnSubmit.disabled = false;
+                }
+            })
+            .catch(e => {
+                alert('Error.');
                 btnSubmit.innerHTML = 'CONTINUE';
                 btnSubmit.disabled = false;
-            }
-        })
-        .catch(e => {
-            alert('Error.');
-            btnSubmit.innerHTML = 'CONTINUE';
-            btnSubmit.disabled = false;
-        });
+            });
     }
 
     function showSuccessUI() {
