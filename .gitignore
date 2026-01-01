@@ -15,7 +15,6 @@ ENV/
 *.pot
 *.pyc
 db.sqlite3
-media/
 staticfiles/
 
 # IDE / editor
