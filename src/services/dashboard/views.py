@@ -17,6 +17,7 @@ from src.services.dashboard.models import VerificationReview
 import json
 import requests
 import random
+from django.conf import settings
 
 
 class LoginView(View):
@@ -631,9 +632,9 @@ class PerformOCRView(LoginRequiredMixin, View):
 class TestCreateSessionLink(LoginRequiredMixin, View):
 
     def get(self, request, *args, **kwargs):
-        BASE_URL = "http://127.0.0.1:9090"
+        BASE_URL = "{settings.BASE_URL}"
         ENDPOINT = "/api/v1/user/initiate-verification/"
-        API_KEY = "sk_test_53D9XHvPydO95i4i7s3d3cETgiEE5AwwQ0QV0S6-wG8"
+        API_KEY = "sk_test_eXBdkwrxRxQN_BurIov-mNXKXA1xlzw9i2q81kfEti0"
         USER_UUID = random.randint(9999, 99999)
 
         url = f"{BASE_URL}{ENDPOINT}"
