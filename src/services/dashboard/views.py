@@ -632,7 +632,7 @@ class PerformOCRView(LoginRequiredMixin, View):
 class TestCreateSessionLink(LoginRequiredMixin, View):
 
     def get(self, request, *args, **kwargs):
-        BASE_URL = "{settings.BASE_URL}"
+        BASE_URL = settings.BASE_URL
         ENDPOINT = "/api/v1/user/initiate-verification/"
         API_KEY = "sk_test_eXBdkwrxRxQN_BurIov-mNXKXA1xlzw9i2q81kfEti0"
         USER_UUID = random.randint(9999, 99999)
