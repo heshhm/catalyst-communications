@@ -634,7 +634,7 @@ class TestCreateSessionLink(LoginRequiredMixin, View):
     def get(self, request, *args, **kwargs):
         BASE_URL = settings.BASE_URL
         ENDPOINT = "/api/v1/user/initiate-verification/"
-        API_KEY = "sk_test_eXBdkwrxRxQN_BurIov-mNXKXA1xlzw9i2q81kfEti0"
+        API_KEY = "sk_test_53D9XHvPydO95i4i7s3d3cETgiEE5AwwQ0QV0S6-wG8"
         USER_UUID = random.randint(9999, 99999)
 
         url = f"{BASE_URL}{ENDPOINT}"
@@ -650,8 +650,13 @@ class TestCreateSessionLink(LoginRequiredMixin, View):
 
         response = requests.post(url, headers=headers, json=payload, timeout=10)
 
-        if response.status_code == 200 or 2001:
-            print(response.json())
-            return JsonResponse({"url": response.json()['data']["verification_url"]})
+        if response.status_code in (200, 201):
+            res_data = response.json()
+            print(res_data)
+            verification_url = res_data.get('data', {}).get('verification_url', '')
+            # Replace local BASE_URL with the ngrok public URL
+            ngrok_domain = "https://nonabstemiously-stocky-cynthia.ngrok-free.dev"
+            verification_url = verification_url.replace(settings.BASE_URL, ngrok_domain)
+            return JsonResponse({"url": verification_url})
 
-        return JsonResponse({"error": "failed"}, status=400)
+        return JsonResponse({"error": "failed", "details": response.text}, status=400)
